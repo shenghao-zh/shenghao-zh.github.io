@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="最近在做暑研，要求是需要获取到Android手机中的应用使用情况，经过查找，发现Android提供了 UsageStatsManager类来帮助进行应用使用信息的统计（注明，Android5.0系统大部分手机不支持这个类，Android5.1系统之后完全支持[1], 显然现在大部…"><meta name="generator" content="Astro v5.18.2"><title>Android获取应用使用时长和次数-UsageStatsManager使用 — Shenghao Zhang</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Shenghao Zhang RSS" href="/rss.xml"><!-- Fonts: Inter + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme FOUC before first paint --><script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><script defer src="https://events.vercount.one/js"></script><link rel="stylesheet" href="/_astro/index.iH1omVNy.css"></head> <body class="relative flex min-h-screen flex-col antialiased selection:bg-sky-500/20">  <div id="reading-progress-bar" class="fixed top-0 left-0 z-[70] h-[2.5px] w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-[width] duration-75" aria-hidden="true"></div> <header lang="en" class="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl"> <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main Navigation"> <!-- Brand --> <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--fg)]"> <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-tech text-[11px] font-semibold text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+SZ
+</span>
+Shenghao Zhang
+</a> <!-- Center Links --> <div class="hidden items-center gap-1 md:flex"> <a href="/" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> <!-- Right Controls --> <div class="flex items-center gap-1.5"> <button id="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer"> <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2"></path> <path d="M12 20v2"></path> <path d="m4.93 4.93 1.41 1.41"></path> <path d="m17.66 17.66 1.41 1.41"></path> <path d="M2 12h2"></path> <path d="M20 12h2"></path> <path d="m6.34 17.66-1.41 1.41"></path> <path d="m19.07 4.93-1.41 1.41"></path> </svg> <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] md:hidden cursor-pointer"> <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="4" x2="20" y1="7" y2="7"></line> <line x1="4" x2="20" y1="12" y2="12"></line> <line x1="4" x2="20" y1="17" y2="17"></line> </svg> </button> </div> </nav> <div id="mobile-menu-panel" class="mx-auto hidden max-w-4xl flex-col gap-1 border-t border-[var(--border)] px-4 py-2 md:hidden"> <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> </header> <script>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobilePanel = document.getElementById('mobile-menu-panel');
+
+    themeBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+    });
+
+    mobileBtn?.addEventListener('click', () => {
+      mobilePanel?.classList.toggle('hidden');
+      mobilePanel?.classList.toggle('flex');
+    });
+  })();
+</script> <main class="relative z-10 flex-1">  <article class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"> <!-- Breadcrumb --> <div lang="en" class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--fg-subtle)]"> <a href="/writing" class="transition hover:text-[var(--accent)]">
+← All posts
+</a> <span>/</span> <span class="text-[var(--accent)]">Android</span> </div> <!-- Article Header --> <header class="mb-10 border-b border-[var(--border)] pb-8"> <h1 data-pagefind-body class="max-w-4xl text-2xl font-semibold leading-tight tracking-tight text-[var(--fg)] sm:text-4xl"> Android获取应用使用时长和次数-UsageStatsManager使用 </h1> <!-- Inline Natural Article Metadata --> <div lang="en" class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-xs text-[var(--fg-muted)]"> <span>2021-06-02</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 1,097 words
+</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 4 min read
+</span>  <span class="text-[var(--fg-subtle)]">·</span> <span> <span id="busuanzi_value_page_pv" class="text-[var(--fg)]">--</span> 
+views
+</span>  </div> <!-- Tags --> <div class="mt-4 flex flex-wrap gap-1.5"> <span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#Android </span> </div> </header> <!-- Main 2-Column Reading Layout (Content + Sticky TOC) --> <div class="grid grid-cols-1 gap-10 lg:grid-cols-12"> <div class="min-w-0 lg:col-span-9"> <div data-pagefind-body class="prose prose-studio max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline"> <p>最近在做暑研，要求是需要获取到Android手机中的应用使用情况，经过查找，发现Android提供了 <code>UsageStatsManager</code>类来帮助进行应用使用信息的统计（注明，Android5.0系统大部分手机不支持这个类，Android5.1系统之后完全支持[1], 显然现在大部分手机都是支持的），这篇文章主要记录一下这个类的使用方法。</p>
+<h4 id="授权">授权</h4>
+<p>想要使用这个类来获取应用使用信息，首先需要对app进行授权，我们需要在AndroidManifest.xml文件中加入<code>uses-permission</code></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="xml"><code><span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">&#x3C;</span><span style="color:#22863A;--shiki-dark:#8DDB8C">uses-permission</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#6CB6FF">    android:name</span><span style="color:#24292E;--shiki-dark:#ADBAC7">=</span><span style="color:#032F62;--shiki-dark:#96D0FF">"android.permission.PACKAGE_USAGE_STATS"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#6CB6FF">    tools:ignore</span><span style="color:#24292E;--shiki-dark:#ADBAC7">=</span><span style="color:#032F62;--shiki-dark:#96D0FF">"ProtectedPermissions"</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> /></span></span></code></pre>
+<p>然后需要我们在设置-安全-更多安全设置-使用情况访问权限中给对应的app打开使用权限（华为p30 pro）。我们在代码中也可以进行判断，主动要求用户打开该设置。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#768390">// 首先判断获取到的list是否为空 if (packageInfoList == null)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (Build.VERSION.SDK_INT </span><span style="color:#D73A49;--shiki-dark:#F47067">></span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Build.VERSION_CODES.LOLLIPOP) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">        startActivity</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Intent</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Settings.ACTION_USAGE_ACCESS_SETTINGS));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (Exception </span><span style="color:#E36209;--shiki-dark:#F69D50">e</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Toast.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">makeText</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(MainActivity.this,</span><span style="color:#032F62;--shiki-dark:#96D0FF">"无法开启允许查看使用情况的应用界面"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,Toast.LENGTH_LONG).</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">show</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        e.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">printStackTrace</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<h4 id="对象初始化">对象初始化</h4>
+<p>初始化<code>UsageStatsManager</code>类我们需要以下代码</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">UsageStatsManager</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> usm</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (UsageStatsManager)</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getSystemService</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Context.USAGE_STATS_SERVICE);</span></span></code></pre>
+<h4 id="获取usagestats">获取UsageStats</h4>
+<p><code>UsageStatsManager</code>提供了一些方法让我们获取应用的<code>UsageStats</code>，比如<code>Map&#x3C;String, UsageStats> queryAndAggregateUsageStats(long beginTime, long endTime)</code>和<code>List&#x3C;EventsStats> queryEventStats(int intervalType, long beginTime, long endTime)</code>，通过传入开始时间，结束时间和一个间隔类型(intervalType)来获取在一定时间范围内的<code>UsageStats</code>列表。其中，Android给了以下几种intervalType</p>
+<table>
+<thead>
+<tr>
+<th>Constants</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int INTERVAL_DAILY</code></td>
+<td>An interval type that spans a day.</td>
+</tr>
+<tr>
+<td><code>int INTERVAL_MONTHLY</code></td>
+<td>An interval type that spans a month.</td>
+</tr>
+<tr>
+<td><code>int INTERVAL_WEEKLY</code></td>
+<td>An interval type that spans a week.</td>
+</tr>
+<tr>
+<td><code>int INTERVAL_YEARLY</code></td>
+<td>An interval type that spans a year.</td>
+</tr>
+<tr>
+<td><code>int INTERVAL_BEST</code></td>
+<td>An interval type that will use the best fit interval for the given time range.</td>
+</tr>
+</tbody>
+</table>
+<p><code>queryAndAggregateUsageStats</code>默认的间隔类型是<code>INTERVAL_BEST</code>。</p>
+<p>下面的图片代表了我们传入的时间和我们的间隔类型结合应该得到的时间范围，需要注意的是，<strong>我们传入的beginTime和endTime不完全是系统获取app信息的开始和结束时间，beginTime和endTime是包含在开始和结束时间之中</strong>，也就是说，如果我们的间隔类型设置为<code>INTERVAL_DAILY</code>， 我们获取的使用信息的开始时间可能是beginTime的当天0时，结束时间可能是endTime的当天23:59，这个时间具体还和时区相关，所以具体情况需要视实际情况而定，更详细的解析可以看这一篇[2] <a href="https://blog.csdn.net/liuwan1992/article/details/83625520">关于 UsageStatsManager.queryUsageStats 的注意事项及 UsageStatsService 的简单原理_菜鸟的自我修养-CSDN博客</a>。</p>
+<p><img src="https://i.loli.net/2021/06/02/qDJ56Ld182YUrof.png" alt="image-20210602210207843"></p>
+<h4 id="获取应用名应用包名使用时长">获取应用名，应用包名，使用时长</h4>
+<p>我们可以通过<code>UsageStats.getPackageName()</code>这个方法来获取应用的包名，通过<code>UsageStats.getTotalTimeInForeground()</code>这个方法获取应用在前台的使用时间。</p>
+<p>获取应用的名字我们需要用到<code>PackageManger</code>中的<code>getApplcationLabel(ApplicationInfo info)</code>这个方法，获取<code>ApplicationInfo</code>可以使用<code>getApplicationInfo(String packageName, int flags)</code>这个方法，代码如下</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> String </span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getApplicationNameByPackageName</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Context context, String packageName) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    PackageManager</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> pm</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> context.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getPackageManager</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    String</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Name;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Name </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> pm.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getApplicationLabel</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(pm.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getApplicationInfo</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(packageName, PackageManager.GET_META_DATA)).</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">toString</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (PackageManager.NameNotFoundException </span><span style="color:#E36209;--shiki-dark:#F69D50">e</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Name </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ""</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    return</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Name;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<h4 id="获取应用使用次数">获取应用使用次数</h4>
+<p>至于应用使用次数，通过查询发现<code>UsageStats</code>中有<code>mLauchCount</code>这个变量，但是Android没有提供对应的get方法，所以我们就需要用反射来获取使用次数 [3]。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#768390">// 利用反射，获取UsageStats中统计的应用使用次数</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">@</span><span style="color:#D73A49;--shiki-dark:#F47067">RequiresApi</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">api</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Build.VERSION_CODES.LOLLIPOP)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">private</span><span style="color:#D73A49;--shiki-dark:#F47067"> int</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> getLaunchCount</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(UsageStats usageStats) throws IllegalAccessException {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Field</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> field</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> null</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        field </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> usageStats.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getClass</span><span style="color:#24292E;--shiki-dark:#ADBAC7">().</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getDeclaredField</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"mLaunchCount"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (NoSuchFieldException </span><span style="color:#E36209;--shiki-dark:#F69D50">e</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        e.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">printStackTrace</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Log.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">e</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(TAG, </span><span style="color:#032F62;--shiki-dark:#96D0FF">"getLaunchCount: NoSuchFieldException"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Log.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">i</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(TAG, </span><span style="color:#032F62;--shiki-dark:#96D0FF">"getLaunchCount: "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "Package Name: "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> usageStats.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getPackageName</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#96D0FF">          "</span><span style="color:#005CC5;--shiki-dark:#F47067">\t</span><span style="color:#032F62;--shiki-dark:#96D0FF">"</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) field.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">get</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(usageStats));</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    return</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) field.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">get</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(usageStats);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>但是实际使用下来的情况发现，得到的数据可能为0，原因不知道为什么，所以还可以通过一种较为复杂的方法进行实现。通过<code>UsageStatsManager.queryEvents(long beginTime, long endTime)</code>获取Android提供的另一个类<code>UsageEvents</code>，遍历可以获取到所有的events，通过<code>getEventType()</code>方法可以得到对应的event type，其中<code>ACTIVITY_PAUSED</code>和<code>ACTIVITY_RESUMED</code>分别代表了活动移动到了后台和移动到前台，可以通过这两个活动的次数来计算出应用使用次数。详细代码可以参考[3] <a href="https://blog.csdn.net/github_37271067/article/details/85292543">android统计手机应用使用时长以及开启次数_github_37271067的博客-CSDN博客</a>。</p>
+<h4 id="参考资料">参考资料</h4>
+<p>[1] <a href="https://mp.weixin.qq.com/s?__biz=MzI0NDYzMzg0OQ==&#x26;mid=2247483683&#x26;idx=1&#x26;sn=1cceed0d62a5fbfcc373d5ec45370ed9&#x26;chksm=e95b98b5de2c11a37c180d231633245e94c9ede239dbdfcca769afe09f1461e6d995c81241ec#rd%E4%BD%9C%E8%80%85%EF%BC%9A%E5%94%90%E7%A0%81%E5%86%9C%E9%93%BE%E6%8E%A5%EF%BC%9Ahttps://www.jianshu.com/p/f88b6a9f7462%E6%9D%A5%E6%BA%90%EF%BC%9A%E7%AE%80%E4%B9%A6%E8%91%97%E4%BD%9C%E6%9D%83%E5%BD%92%E4%BD%9C%E8%80%85%E6%89%80%E6%9C%89%E3%80%82%E5%95%86%E4%B8%9A%E8%BD%AC%E8%BD%BD%E8%AF%B7%E8%81%94%E7%B3%BB%E4%BD%9C%E8%80%85%E8%8E%B7%E5%BE%97%E6%8E%88%E6%9D%83%EF%BC%8C%E9%9D%9E%E5%95%86%E4%B8%9A%E8%BD%AC%E8%BD%BD%E8%AF%B7%E6%B3%A8%E6%98%8E%E5%87%BA%E5%A4%84%E3%80%82">Android 5.0以上通过UsageStatsManager类 获取应用使用情况（精品） (qq.com)</a></p>
+<p>[2] <a href="https://blog.csdn.net/liuwan1992/article/details/83625520">关于 UsageStatsManager.queryUsageStats 的注意事项及 UsageStatsService 的简单原理_菜鸟的自我修养-CSDN博客</a></p>
+<p>[3] <a href="https://blog.csdn.net/github_37271067/article/details/85292543">android统计手机应用使用时长以及开启次数_github_37271067的博客-CSDN博客</a></p>
+<p>[4] <a href="https://developer.android.com/reference">Google Developers</a></p> </div> <!-- Prev / Next Navigation --> <nav class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"> <a href="/writing/algorithms-c语言哈希表uthash的使用" class="studio-card group rounded-2xl p-4 transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+← Older Post
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> C语言哈希表uthash的使用 </div> </a> <a href="/writing/backend-aws-ec2上创建一个ubuntu-instance-并使用wsl连接" class="studio-card group rounded-2xl p-4 text-right transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+Newer Post →
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> AWS EC2上创建一个Ubuntu Instance 并使用WSL连接 </div> </a> </nav> <!-- Giscus Comments (Dark/Light synced) --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z18hnpy" prefix="r1" component-url="/_astro/GiscusComments.B4s524vO.js" component-export="default" renderer-url="/_astro/client.C5RI7xnT.js" props="{}" ssr client="visible" opts="{&quot;name&quot;:&quot;GiscusComments&quot;,&quot;value&quot;:true}"></astro-island> </div> <!-- Sticky Desktop Table of Contents -->  </div> </article>  </main> <footer lang="en" class="relative z-10 mt-20 border-t border-[var(--border)] bg-[var(--bg)]/70 backdrop-blur-sm"> <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 sm:flex-row sm:items-center sm:justify-between"> <p class="text-xs text-[var(--fg-subtle)]">
+© 2026 Shenghao Zhang </p> <div class="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[var(--fg-subtle)]">  <span>
+Visitors  <span id="busuanzi_value_site_uv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span> <span>
+Views  <span id="busuanzi_value_site_pv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span>  <a href="/writing" class="transition hover:text-[var(--fg-muted)]">
+Notes
+</a> <span>·</span> <a href="/rss.xml" class="transition hover:text-[var(--fg-muted)]">RSS</a> </div> </div> </footer> <script>
+        (function () {
+          const bar = document.getElementById('reading-progress-bar');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script> <!-- Global helper to add copy button to code blocks --> <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.prose-studio pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.lang = 'en';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)] opacity-0 transition hover:text-[var(--fg)] group-hover:opacity-100';
+          btn.textContent = 'Copy';
+          pre.classList.add('group');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch (_) {}
+          });
+          pre.appendChild(btn);
+        });
+      });
+    </script> </body> </html>

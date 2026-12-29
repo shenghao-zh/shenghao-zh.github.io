@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 760" width="800" height="760" role="img" font-family="Helvetica, Arial, sans-serif"><title>Narrow phase: three cases for one vertex, and the correction shared by both bodies</title><defs><marker id="a1f2430" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2430"/></marker><marker id="a7a8194" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a8194"/></marker><marker id="a2f6fdb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fdb"/></marker><marker id="ad23b3b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d23b3b"/></marker><marker id="a2b9a5b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b9a5b"/></marker><marker id="ad9822b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9822b"/></marker></defs><rect width="800" height="760" rx="10" fill="#fff"/><line x1="400.0" y1="20.0" x2="400.0" y2="740.0" stroke="#d5d9e2" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="20.0" y1="382.0" x2="780.0" y2="382.0" stroke="#d5d9e2" stroke-width="1.5" stroke-linecap="round"/>
+<text x="24.0" y="38.0" fill="#1f2430" font-size="21" text-anchor="start" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">(a) the path enters the mesh</text>
+<polygon points="55.0,208.0 155.0,190.0 265.0,194.0 355.0,220.0 355.0,316.0 55.0,316.0" fill="#fbe3e1" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<polyline points="55.0,208.0 155.0,190.0 265.0,194.0 355.0,220.0" fill="none" stroke="#d23b3b" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="55.0" cy="208.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="155.0" cy="190.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="265.0" cy="194.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="355.0" cy="220.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<line x1="155.9" y1="164.0" x2="265.9" y2="168.0" stroke="#7a8194" stroke-width="1.6" stroke-dasharray="6 5" stroke-linecap="round"/>
+<line x1="155.0" y1="190.0" x2="265.0" y2="194.0" stroke="#1f2430" stroke-width="6" stroke-linecap="round"/>
+<line x1="143.0" y1="98.0" x2="243.0" y2="252.0" stroke="#2f6fdb" stroke-width="2.5" marker-end="url(#a2f6fdb)" stroke-linecap="round"/>
+<line x1="243.0" y1="252.0" x2="246.1" y2="167.3" stroke="#2b9a5b" stroke-width="3.5" marker-end="url(#a2b9a5b)" stroke-linecap="round"/>
+<circle cx="143.0" cy="98.0" r="6" fill="#fff" stroke="#2f6fdb" stroke-width="2.5"/>
+<circle cx="243.0" cy="252.0" r="6" fill="#2f6fdb" stroke="#2f6fdb" stroke-width="2.5"/>
+<circle cx="203.9" cy="191.8" r="6" fill="#1f2430" stroke="#1f2430" stroke-width="2.5"/>
+<circle cx="246.1" cy="167.3" r="6" fill="#fff" stroke="#2b9a5b" stroke-width="2.5"/>
+<text x="131.0" y="102.0" fill="#2f6fdb" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">i</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dx="-5" dy="-17">prev</tspan><tspan dy="11">&#8203;</tspan></text>
+<text x="229.0" y="272.0" fill="#2f6fdb" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">i</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="193.9" y="217.8" fill="#1f2430" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">c</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="255.0" y="230.0" fill="#2b9a5b" font-size="22" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">&#948;</tspan> <tspan font-family="Georgia, Times, serif" font-weight="bold">n</tspan></text>
+<text x="281.0" y="170.0" fill="#7a8194" font-size="22" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">d</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">off</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="24.0" y="362.0" fill="#7a8194" font-size="18" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">first triangle entered, its own normal</text>
+<text x="424.0" y="38.0" fill="#1f2430" font-size="21" text-anchor="start" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">(b) the vertex is already inside</text>
+<polygon points="450.0,208.0 550.0,190.0 660.0,194.0 750.0,220.0 750.0,316.0 450.0,316.0" fill="#fbe3e1" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<polyline points="450.0,208.0 550.0,190.0 660.0,194.0 750.0,220.0" fill="none" stroke="#d23b3b" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="450.0" cy="208.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="550.0" cy="190.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="660.0" cy="194.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="750.0" cy="220.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<line x1="550.9" y1="164.0" x2="660.9" y2="168.0" stroke="#7a8194" stroke-width="1.6" stroke-dasharray="6 5" stroke-linecap="round"/>
+<line x1="550.0" y1="190.0" x2="660.0" y2="194.0" stroke="#1f2430" stroke-width="6" stroke-linecap="round"/>
+<line x1="578.0" y1="290.0" x2="618.0" y2="256.0" stroke="#2f6fdb" stroke-width="2.5" marker-end="url(#a2f6fdb)" stroke-linecap="round"/>
+<circle cx="618.0" cy="256.0" r="63.5" fill="none" stroke="#2f6fdb" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="618.0" y1="256.0" x2="621.3" y2="166.6" stroke="#2b9a5b" stroke-width="3.5" marker-end="url(#a2b9a5b)" stroke-linecap="round"/>
+<circle cx="620.3" cy="192.6" r="6" fill="#1f2430" stroke="#1f2430" stroke-width="2.5"/>
+<circle cx="578.0" cy="290.0" r="6" fill="#fff" stroke="#2f6fdb" stroke-width="2.5"/>
+<circle cx="618.0" cy="256.0" r="6" fill="#2f6fdb" stroke="#2f6fdb" stroke-width="2.5"/>
+<circle cx="621.3" cy="166.6" r="6" fill="#fff" stroke="#2b9a5b" stroke-width="2.5"/>
+<text x="566.0" y="304.0" fill="#2f6fdb" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">i</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dx="-5" dy="-17">prev</tspan><tspan dy="11">&#8203;</tspan></text>
+<text x="630.0" y="276.0" fill="#2f6fdb" font-size="22" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">i</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="610.3" y="218.6" fill="#1f2430" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">c</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="628.0" y="230.0" fill="#2b9a5b" font-size="22" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">&#948;</tspan> <tspan font-family="Georgia, Times, serif" font-weight="bold">n</tspan></text>
+<text x="676.0" y="170.0" fill="#7a8194" font-size="22" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">d</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">off</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="424.0" y="362.0" fill="#7a8194" font-size="18" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">nearest point of the surface, as the way out</text>
+<text x="24.0" y="418.0" fill="#1f2430" font-size="21" text-anchor="start" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">(c) outside, but closer than <tspan font-family="Georgia, Times, serif" font-style="italic">d</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">off</tspan><tspan dy="-6">&#8203;</tspan></text>
+<polygon points="55.0,608.0 155.0,590.0 265.0,594.0 355.0,620.0 355.0,716.0 55.0,716.0" fill="#fbe3e1" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<polyline points="55.0,608.0 155.0,590.0 265.0,594.0 355.0,620.0" fill="none" stroke="#d23b3b" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="55.0" cy="608.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="155.0" cy="590.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="265.0" cy="594.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="355.0" cy="620.0" r="4" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<line x1="157.1" y1="532.0" x2="267.1" y2="536.0" stroke="#7a8194" stroke-width="1.6" stroke-dasharray="6 5" stroke-linecap="round"/>
+<line x1="155.0" y1="590.0" x2="265.0" y2="594.0" stroke="#1f2430" stroke-width="6" stroke-linecap="round"/>
+<line x1="127.0" y1="478.0" x2="213.0" y2="566.0" stroke="#2f6fdb" stroke-width="2.5" marker-end="url(#a2f6fdb)" stroke-linecap="round"/>
+<line x1="213.0" y1="566.0" x2="214.2" y2="534.1" stroke="#2b9a5b" stroke-width="3.5" marker-end="url(#a2b9a5b)" stroke-linecap="round"/>
+<circle cx="212.1" cy="592.1" r="6" fill="#1f2430" stroke="#1f2430" stroke-width="2.5"/>
+<circle cx="127.0" cy="478.0" r="6" fill="#fff" stroke="#2f6fdb" stroke-width="2.5"/>
+<circle cx="213.0" cy="566.0" r="6" fill="#2f6fdb" stroke="#2f6fdb" stroke-width="2.5"/>
+<circle cx="214.2" cy="534.1" r="6" fill="#fff" stroke="#2b9a5b" stroke-width="2.5"/>
+<text x="115.0" y="482.0" fill="#2f6fdb" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">i</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dx="-5" dy="-17">prev</tspan><tspan dy="11">&#8203;</tspan></text>
+<text x="199.0" y="574.0" fill="#2f6fdb" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">i</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="204.1" y="620.1" fill="#1f2430" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">c</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="227.0" y="556.0" fill="#2b9a5b" font-size="22" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">&#948;</tspan> <tspan font-family="Georgia, Times, serif" font-weight="bold">n</tspan></text>
+<text x="277.0" y="538.0" fill="#7a8194" font-size="22" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">d</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">off</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="24.0" y="742.0" fill="#7a8194" font-size="18" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">nearest point, pushed out to the gap <tspan font-family="Georgia, Times, serif" font-style="italic">d</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">off</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="424.0" y="418.0" fill="#1f2430" font-size="21" text-anchor="start" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">(d) both bodies move</text>
+<polygon points="467.1,625.8 737.9,638.0 740.0,700.0 470.0,700.0" fill="#fbe3e1" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<line x1="470.0" y1="590.0" x2="740.0" y2="612.0" stroke="#d23b3b" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+<line x1="467.1" y1="625.8" x2="737.9" y2="638.0" stroke="#d23b3b" stroke-width="4" stroke-linecap="round"/>
+<line x1="470.0" y1="590.0" x2="467.1" y2="625.8" stroke="#d9822b" stroke-width="3.5" marker-end="url(#ad9822b)" stroke-linecap="round"/>
+<line x1="740.0" y1="612.0" x2="737.9" y2="638.0" stroke="#d9822b" stroke-width="3.5" marker-end="url(#ad9822b)" stroke-linecap="round"/>
+<line x1="580.2" y1="639.1" x2="586.2" y2="565.4" stroke="#2b9a5b" stroke-width="3.5" marker-end="url(#a2b9a5b)" stroke-linecap="round"/>
+<circle cx="470.0" cy="590.0" r="5" fill="#fff" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="740.0" cy="612.0" r="5" fill="#fff" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="467.1" cy="625.8" r="5" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="737.9" cy="638.0" r="5" fill="#d23b3b" stroke="#d23b3b" stroke-width="2.5"/>
+<circle cx="580.2" cy="639.1" r="6" fill="#2f6fdb" stroke="#2f6fdb" stroke-width="2.5"/>
+<circle cx="586.2" cy="565.4" r="6" fill="#fff" stroke="#2b9a5b" stroke-width="2.5"/>
+<circle cx="583.4" cy="599.2" r="5" fill="#1f2430" stroke="#1f2430" stroke-width="2.5"/>
+<text x="592.2" y="659.1" fill="#2f6fdb" font-size="22" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">i</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="571.4" y="587.2" fill="#1f2430" font-size="22" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-weight="bold">x</tspan><tspan font-family="Georgia, Times, serif" font-style="italic" font-size="15" dy="6">c</tspan><tspan dy="-6">&#8203;</tspan></text>
+<text x="600.2" y="577.4" fill="#2b9a5b" font-size="21" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">w</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">i</tspan><tspan dy="-6">&#8203;</tspan> <tspan font-family="Georgia, Times, serif" font-style="italic">&#923;</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">n</tspan><tspan dy="-6">&#8203;</tspan> <tspan font-family="Georgia, Times, serif" font-weight="bold">n</tspan></text>
+<text x="462.0" y="574.0" fill="#d9822b" font-size="19" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">&#946;</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">0</tspan><tspan dy="-6">&#8203;</tspan> = 0.58</text>
+<text x="758.0" y="596.0" fill="#d9822b" font-size="19" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round"><tspan font-family="Georgia, Times, serif" font-style="italic">&#946;</tspan><tspan font-family="Georgia, Times, serif" font-size="15" dy="6">1</tspan><tspan dy="-6">&#8203;</tspan> = 0.42</text>
+<text x="424.0" y="742.0" fill="#7a8194" font-size="18" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">corners move back by their weights <tspan font-family="Georgia, Times, serif" font-style="italic">&#946;</tspan></text></svg>

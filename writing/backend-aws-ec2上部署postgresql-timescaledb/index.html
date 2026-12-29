@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="首先，创建一个Ubuntu实例，使用ssh连接到这个服务器上（使用WSL进行连接可以看这一篇博文AWS EC2上创建一个Ubuntu Instance 并使用WSL连接)）。连接好之后，就可以按照Timescale文档，进行PostgreSQL+TimeScaleDB的安装和部署…"><meta name="generator" content="Astro v5.18.2"><title>AWS EC2上部署PostgreSQL + TimeScaleDB — Shenghao Zhang</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Shenghao Zhang RSS" href="/rss.xml"><!-- Fonts: Inter + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme FOUC before first paint --><script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><script defer src="https://events.vercount.one/js"></script><link rel="stylesheet" href="/_astro/index.iH1omVNy.css"></head> <body class="relative flex min-h-screen flex-col antialiased selection:bg-sky-500/20">  <div id="reading-progress-bar" class="fixed top-0 left-0 z-[70] h-[2.5px] w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-[width] duration-75" aria-hidden="true"></div> <header lang="en" class="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl"> <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main Navigation"> <!-- Brand --> <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--fg)]"> <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-tech text-[11px] font-semibold text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+SZ
+</span>
+Shenghao Zhang
+</a> <!-- Center Links --> <div class="hidden items-center gap-1 md:flex"> <a href="/" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> <!-- Right Controls --> <div class="flex items-center gap-1.5"> <button id="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer"> <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2"></path> <path d="M12 20v2"></path> <path d="m4.93 4.93 1.41 1.41"></path> <path d="m17.66 17.66 1.41 1.41"></path> <path d="M2 12h2"></path> <path d="M20 12h2"></path> <path d="m6.34 17.66-1.41 1.41"></path> <path d="m19.07 4.93-1.41 1.41"></path> </svg> <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] md:hidden cursor-pointer"> <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="4" x2="20" y1="7" y2="7"></line> <line x1="4" x2="20" y1="12" y2="12"></line> <line x1="4" x2="20" y1="17" y2="17"></line> </svg> </button> </div> </nav> <div id="mobile-menu-panel" class="mx-auto hidden max-w-4xl flex-col gap-1 border-t border-[var(--border)] px-4 py-2 md:hidden"> <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> </header> <script>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobilePanel = document.getElementById('mobile-menu-panel');
+
+    themeBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+    });
+
+    mobileBtn?.addEventListener('click', () => {
+      mobilePanel?.classList.toggle('hidden');
+      mobilePanel?.classList.toggle('flex');
+    });
+  })();
+</script> <main class="relative z-10 flex-1">  <article class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"> <!-- Breadcrumb --> <div lang="en" class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--fg-subtle)]"> <a href="/writing" class="transition hover:text-[var(--accent)]">
+← All posts
+</a> <span>/</span> <span class="text-[var(--accent)]">Backend</span> </div> <!-- Article Header --> <header class="mb-10 border-b border-[var(--border)] pb-8"> <h1 data-pagefind-body class="max-w-4xl text-2xl font-semibold leading-tight tracking-tight text-[var(--fg)] sm:text-4xl"> AWS EC2上部署PostgreSQL + TimeScaleDB </h1> <!-- Inline Natural Article Metadata --> <div lang="en" class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-xs text-[var(--fg-muted)]"> <span>2021-06-29</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 812 words
+</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 3 min read
+</span>  <span class="text-[var(--fg-subtle)]">·</span> <span> <span id="busuanzi_value_page_pv" class="text-[var(--fg)]">--</span> 
+views
+</span>  </div> <!-- Tags --> <div class="mt-4 flex flex-wrap gap-1.5"> <span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#PostgreSQL </span><span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#AWS </span> </div> </header> <!-- Main 2-Column Reading Layout (Content + Sticky TOC) --> <div class="grid grid-cols-1 gap-10 lg:grid-cols-12"> <div class="min-w-0 lg:col-span-9"> <div data-pagefind-body class="prose prose-studio max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline"> <h4 id="在ec2上部署postgresqltimescaledb">在EC2上部署PostgreSQL+TimescaleDB</h4>
+<p>首先，创建一个Ubuntu实例，使用ssh连接到这个服务器上（使用WSL进行连接可以看这一篇博文<a href="https://lucas-hao.github.io/2021/06/29/aws-ec2-shang-chuang-jian-yi-ge-ubuntu-instance-bing-shi-yong-wsl-lian-jie/">AWS EC2上创建一个Ubuntu Instance 并使用WSL连接)</a>）。连接好之后，就可以按照<a href="https://docs.timescale.com/timescaledb/latest/how-to-guides/install-timescaledb/self-hosted/ubuntu/installation-apt-ubuntu/#apt-installation-ubuntu">Timescale文档</a>，进行PostgreSQL+TimeScaleDB的安装和部署了。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># `lsb_release -c -s` should return the correct codename of your OS</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">echo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "deb &#x3C;http://apt.postgresql.org/pub/repos/apt/> $(</span><span style="color:#6F42C1;--shiki-dark:#F69D50">lsb_release</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> -c</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> -s</span><span style="color:#032F62;--shiki-dark:#96D0FF">)-pgdg main"</span><span style="color:#D73A49;--shiki-dark:#F47067"> |</span><span style="color:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> tee</span><span style="color:#032F62;--shiki-dark:#96D0FF"> /etc/apt/sources.list.d/pgdg.list</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">wget</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> --quiet</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> -O</span><span style="color:#032F62;--shiki-dark:#96D0FF"> -</span><span style="color:#032F62;--shiki-dark:#96D0FF"> https://www.postgresql.org/media/keys/ACCC4CF8.asc</span><span style="color:#D73A49;--shiki-dark:#F47067"> |</span><span style="color:#6F42C1;--shiki-dark:#F69D50"> sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> apt-key</span><span style="color:#032F62;--shiki-dark:#96D0FF"> add</span><span style="color:#032F62;--shiki-dark:#96D0FF"> -</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="color:#032F62;--shiki-dark:#96D0FF"> update</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Add our PPA</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> add-apt-repository</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ppa:timescale/timescaledb-ppa</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="color:#032F62;--shiki-dark:#96D0FF"> update</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Now install appropriate package for PG version</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> apt</span><span style="color:#032F62;--shiki-dark:#96D0FF"> install</span><span style="color:#032F62;--shiki-dark:#96D0FF"> timescaledb-2-postgresql-13</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> timescaledb-tune</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (y/y/n)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Restart PostgreSQL instance</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> service</span><span style="color:#032F62;--shiki-dark:#96D0FF"> postgresql</span><span style="color:#032F62;--shiki-dark:#96D0FF"> restart</span></span></code></pre>
+<p>按照以上步骤操作完成之后，PostgreSQL就已经安装成功了。可以通过<code>psql --version</code>查看PostgreSQL版本信息。接下来，为了让我们的PostgreSQL被远程访问，我们需要对它进行配置。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> nano</span><span style="color:#032F62;--shiki-dark:#96D0FF"> /etc/postgresql/13/main/postgresql.conf</span></span></code></pre>
+<p>打开配置文件，找到</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#768390">#listen_addresses = 'localhost'</span></span></code></pre>
+<p>去掉注释，修改为（这样修改允许数据库能够监听所有的地址）</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>listen_addresses = '*'</span></span></code></pre>
+<p>接下来打开另外一个配置文件进行修改</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo nano /etc/postgresql/13/main/pg_hba.conf</span></span></code></pre>
+<p>找到最后几行，修改为如下样式，这样修改是为了能够远程访问到数据库。</p>
+<p><img src="https://i.loli.net/2021/07/16/LH8432jpWqN5GAh.png" alt="pg_hba-conf"></p>
+<p>然后重新启动PostgreSQL服务<code>sudo service postgresql restart</code>，配置完成之后，输入命令<code>sudo -u postgres psql postgres</code>使用postgreSQL默认的用户postgres进入数据库，使用<code>\password</code>设置密码，然后就可以正常使用数据库了。</p>
+<h4 id="使用pgadmin连接">使用pgAdmin连接</h4>
+<p>打开pgAdmin，右键Servers→Create→Server…，和正常连接到数据库一样，首先给一个命名，然后在Connection中，和在本地连接数据库一样，填写相关的信息，密码就是云端上数据库的密码。</p>
+<p><img src="https://i.loli.net/2021/07/16/zNyjnduafTb4cP8.png" alt="pgAdmin-connection"></p>
+<p>然后，在SSH Tunnel中，在Tunnel host输入AWS EC2实例的public IPv4 DNS，Tunnel port填22，username就是服务器的用户名，Ubuntu服务器的默认用户名就是ubuntu。Authentication选择Identity file，然后Identity file一栏选中之前下载的密钥对</p>
+<p><img src="https://i.loli.net/2021/07/16/PMASp6fxsUlZNXw.png" alt="pgAdmin-SSH"></p>
+<p>点击Save按钮就可以成功连接。</p>
+<h4 id="命令行远程连接数据库">命令行远程连接数据库</h4>
+<p>默认情况下，AWS EC2开放的端口只有SSH默认的端口22，但是我们想要远程访问的是PostgreSQL的端口5432，所以在默认情况下，我们无法远程访问PostgreSQL数据库。在我们输入命令</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">psql</span><span style="color:#032F62;--shiki-dark:#96D0FF"> postgres://username:password@hostname:port/dbname</span></span></code></pre>
+<p>之后，就会得到报错信息</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">psql:</span><span style="color:#032F62;--shiki-dark:#96D0FF"> 错误:</span><span style="color:#032F62;--shiki-dark:#96D0FF"> 无法联接到服务器:</span><span style="color:#032F62;--shiki-dark:#96D0FF"> Connection</span><span style="color:#032F62;--shiki-dark:#96D0FF"> timed</span><span style="color:#032F62;--shiki-dark:#96D0FF"> out</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (0x0000274C/10060)</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">        服务器是否在主机</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "hostname"</span><span style="color:#032F62;--shiki-dark:#96D0FF"> 上运行并且准备接受在端口</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">5432</span><span style="color:#032F62;--shiki-dark:#96D0FF"> 上的</span><span style="color:#032F62;--shiki-dark:#96D0FF"> TCP/IP</span><span style="color:#032F62;--shiki-dark:#96D0FF"> 联接?</span></span></code></pre>
+<p>这个错误信息就提示我们需要打开AWS EC2数据库中的5432端口，我们才可以对数据库进行远程访问。首先，我们需要打开EC2控制台，然后打开Security Groups (安全组)，选中一个安全组，然后进入Actions下的Edit inbound rules (编辑入站规则)。</p>
+<p><img src="https://i.loli.net/2021/07/16/1LodksGSKBmIMgt.png" alt="edit-bound-rules"></p>
+<p>默认情况下只有一个类型为SSH的规则，点击Add rule，类型选择PostgreSQL，点击Save rules保存即可。</p>
+<p><img src="https://i.loli.net/2021/07/16/7fHB4xqA51uR9lE.png" alt="inbound-rules"></p>
+<p>然后我们直接在命令行中使用命令就可以进行连接啦</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">psql</span><span style="color:#032F62;--shiki-dark:#96D0FF"> postgres://postgres:yourpassword@ec2-34-200-222-92.compute-1.amazonaws.com:5432/postgres</span></span></code></pre>
+<p>同样的，我们可以使用Java中的jdbc连接数据库</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> static</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> main</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(String... args) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">      final</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> String</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> connUrl</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "jdbc:postgresql://ec2-34-200-222-92.compute-1.amazonaws.com:5432/postgres?user=postgres&#x26;password=yourpassword"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">      try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (Connection</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> conn</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> DriverManager.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getConnection</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(connUrl)) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">          System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(conn.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getClientInfo</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">      } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (SQLException </span><span style="color:#E36209;--shiki-dark:#F69D50">ex</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">          System.err.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"SQLState: "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ex.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getSQLState</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF">  "</span><span style="color:#005CC5;--shiki-dark:#F47067">\\</span><span style="color:#032F62;--shiki-dark:#96D0FF">t"</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ex.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getMessage</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">      }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  }</span></span></code></pre>
+<p>显示结果</p>
+<blockquote>
+<p>{ApplicationName=PostgreSQL JDBC Driver}</p>
+</blockquote>
+<p>成功连接！</p> </div> <!-- Prev / Next Navigation --> <nav class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"> <a href="/writing/backend-aws-ec2上创建一个ubuntu-instance-并使用wsl连接" class="studio-card group rounded-2xl p-4 transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+← Older Post
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> AWS EC2上创建一个Ubuntu Instance 并使用WSL连接 </div> </a> <a href="/writing/bug-bugwsl问题-temporary-failure-resolving-archive-ubuntu-com" class="studio-card group rounded-2xl p-4 text-right transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+Newer Post →
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> WSL问题:Temporary failure resolving &#39;archive.ubuntu.com&#39; </div> </a> </nav> <!-- Giscus Comments (Dark/Light synced) --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z18hnpy" prefix="r1" component-url="/_astro/GiscusComments.B4s524vO.js" component-export="default" renderer-url="/_astro/client.C5RI7xnT.js" props="{}" ssr client="visible" opts="{&quot;name&quot;:&quot;GiscusComments&quot;,&quot;value&quot;:true}"></astro-island> </div> <!-- Sticky Desktop Table of Contents -->  </div> </article>  </main> <footer lang="en" class="relative z-10 mt-20 border-t border-[var(--border)] bg-[var(--bg)]/70 backdrop-blur-sm"> <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 sm:flex-row sm:items-center sm:justify-between"> <p class="text-xs text-[var(--fg-subtle)]">
+© 2026 Shenghao Zhang </p> <div class="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[var(--fg-subtle)]">  <span>
+Visitors  <span id="busuanzi_value_site_uv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span> <span>
+Views  <span id="busuanzi_value_site_pv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span>  <a href="/writing" class="transition hover:text-[var(--fg-muted)]">
+Notes
+</a> <span>·</span> <a href="/rss.xml" class="transition hover:text-[var(--fg-muted)]">RSS</a> </div> </div> </footer> <script>
+        (function () {
+          const bar = document.getElementById('reading-progress-bar');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script> <!-- Global helper to add copy button to code blocks --> <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.prose-studio pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.lang = 'en';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)] opacity-0 transition hover:text-[var(--fg)] group-hover:opacity-100';
+          btn.textContent = 'Copy';
+          pre.classList.add('group');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch (_) {}
+          });
+          pre.appendChild(btn);
+        });
+      });
+    </script> </body> </html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="当我们想要对PostgreSQL进行客户端上的操作时，我们需要从远端对数据库进行访问。这个时候PostgreSQL的神器PostgREST就可以出马了。PostgREST是一个能够帮助我们生成一系列用于操作PostgreSQL数据库的RESTful API的服务器。之前我还尝试过…"><meta name="generator" content="Astro v5.18.2"><title>PostgreSQL生成RESTful神器PostgREST — Shenghao Zhang</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Shenghao Zhang RSS" href="/rss.xml"><!-- Fonts: Inter + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme FOUC before first paint --><script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><script defer src="https://events.vercount.one/js"></script><link rel="stylesheet" href="/_astro/index.iH1omVNy.css"></head> <body class="relative flex min-h-screen flex-col antialiased selection:bg-sky-500/20">  <div id="reading-progress-bar" class="fixed top-0 left-0 z-[70] h-[2.5px] w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-[width] duration-75" aria-hidden="true"></div> <header lang="en" class="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl"> <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main Navigation"> <!-- Brand --> <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--fg)]"> <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-tech text-[11px] font-semibold text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+SZ
+</span>
+Shenghao Zhang
+</a> <!-- Center Links --> <div class="hidden items-center gap-1 md:flex"> <a href="/" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> <!-- Right Controls --> <div class="flex items-center gap-1.5"> <button id="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer"> <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2"></path> <path d="M12 20v2"></path> <path d="m4.93 4.93 1.41 1.41"></path> <path d="m17.66 17.66 1.41 1.41"></path> <path d="M2 12h2"></path> <path d="M20 12h2"></path> <path d="m6.34 17.66-1.41 1.41"></path> <path d="m19.07 4.93-1.41 1.41"></path> </svg> <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] md:hidden cursor-pointer"> <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="4" x2="20" y1="7" y2="7"></line> <line x1="4" x2="20" y1="12" y2="12"></line> <line x1="4" x2="20" y1="17" y2="17"></line> </svg> </button> </div> </nav> <div id="mobile-menu-panel" class="mx-auto hidden max-w-4xl flex-col gap-1 border-t border-[var(--border)] px-4 py-2 md:hidden"> <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> </header> <script>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobilePanel = document.getElementById('mobile-menu-panel');
+
+    themeBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+    });
+
+    mobileBtn?.addEventListener('click', () => {
+      mobilePanel?.classList.toggle('hidden');
+      mobilePanel?.classList.toggle('flex');
+    });
+  })();
+</script> <main class="relative z-10 flex-1">  <article class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"> <!-- Breadcrumb --> <div lang="en" class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--fg-subtle)]"> <a href="/writing" class="transition hover:text-[var(--accent)]">
+← All posts
+</a> <span>/</span> <span class="text-[var(--accent)]">Backend</span> </div> <!-- Article Header --> <header class="mb-10 border-b border-[var(--border)] pb-8"> <h1 data-pagefind-body class="max-w-4xl text-2xl font-semibold leading-tight tracking-tight text-[var(--fg)] sm:text-4xl"> PostgreSQL生成RESTful神器PostgREST </h1> <!-- Inline Natural Article Metadata --> <div lang="en" class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-xs text-[var(--fg-muted)]"> <span>2021-07-17</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 793 words
+</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 3 min read
+</span>  <span class="text-[var(--fg-subtle)]">·</span> <span> <span id="busuanzi_value_page_pv" class="text-[var(--fg)]">--</span> 
+views
+</span>  </div> <!-- Tags --> <div class="mt-4 flex flex-wrap gap-1.5"> <span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#PostgreSQL </span> </div> </header> <!-- Main 2-Column Reading Layout (Content + Sticky TOC) --> <div class="grid grid-cols-1 gap-10 lg:grid-cols-12"> <div class="min-w-0 lg:col-span-9"> <div data-pagefind-body class="prose prose-studio max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline"> <p>当我们想要对PostgreSQL进行客户端上的操作时，我们需要从远端对数据库进行访问。这个时候PostgreSQL的神器PostgREST就可以出马了。PostgREST是一个能够帮助我们生成一系列用于操作PostgreSQL数据库的RESTful API的服务器。之前我还尝试过直接使用Nginx中的ngx_postgres模块进行数据的操作，但是实际使用下来发现非常的麻烦，并且RESTful style要求每个网址代表一种资源，在网址中不能有动词，只能有名词，而且所用的名词一般和数据库名称相同。然而，我在Nginx的使用中还并没有找到一种可以适配这种样式的方法，关于ngx_postgres这个模块，可以看一看我的这篇博客<a href="https://lucas-hao.github.io/2021/07/06/nginx-yi-ji-ngx-postgres-an-zhuang-yi-ji-pei-zhi/#more">Nginx以及ngx_postgres安装以及配置 | Lucas的博客</a> 和这一篇<a href="https://lucas-hao.github.io/2021/07/08/shi-yong-java-tong-guo-nginx-fan-xiang-dai-li-fu-wu-qi-cao-zuo-postgresql-shu-ju-ku/">使用Java通过Nginx反向代理服务器操作PostgreSQL数据库 | Lucas的博客 )</a> 。</p>
+<h2 id="postgrest的配置">PostgREST的配置</h2>
+<p>PostgREST的下载安装也非常的方便，首先我们创建一个文件夹用来放置PostgREST的安装目录。这里我选择在<code>/opt</code>目录下创建文件夹<code>postgrest</code>，然后下载压缩包到<code>~/pacakges</code>，压缩包最新版本可以在<a href="https://github.com/PostgREST/postgrest/releases/tag/v7.0.1">Release v7.0.1 · PostgREST/postgrest (github.com)</a>里面找到，这里我下载的是7.0.1版本。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> wget</span><span style="color:#032F62;--shiki-dark:#96D0FF"> https://github.com/PostgREST/postgrest/releases/download/v7.0.1/postgrest-v7.0.1-linux-x64-static.tar.xz</span></span></code></pre>
+<p>将压缩包解压到postgrest中</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">cd</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ~/packages</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> tar</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> -xvf</span><span style="color:#032F62;--shiki-dark:#96D0FF"> postgrest-v7.0.1-linux-x64-static.tar.xz</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> -C</span><span style="color:#032F62;--shiki-dark:#96D0FF"> /opt/postgrest</span></span></code></pre>
+<p>然后进入postgrest目录中，解压后只有一个可执行文件<code>postgrest</code>，执行解压后的可执行文件。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">cd</span><span style="color:#032F62;--shiki-dark:#96D0FF"> /opt/postgrest</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">./postgrest</span></span></code></pre>
+<p>执行之后看到提示说明配置成功</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">db-uri</span><span style="color:#032F62;--shiki-dark:#96D0FF"> =</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "postgres://user:pass@localhost:5432/dbname"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">db-schema</span><span style="color:#032F62;--shiki-dark:#96D0FF"> =</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "public"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">db-anon-role</span><span style="color:#032F62;--shiki-dark:#96D0FF"> =</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "postgres"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">db-pool</span><span style="color:#032F62;--shiki-dark:#96D0FF"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 10</span></span></code></pre>
+<p>接下来配置配置文件，新建文件<code>default.conf</code>，配置文件内容</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># postgrest.conf</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># The standard connection URI format, documented at</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># &#x3C;https://www.postgresql.org/docs/current/static/libpq-connect.html#AEN45347></span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">db-uri</span><span style="color:#032F62;--shiki-dark:#96D0FF">       =</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "postgres://postgres:password@127.0.0.1:5432/dbname"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># The name of which database schema to expose to REST clients</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">db-schema</span><span style="color:#032F62;--shiki-dark:#96D0FF">    =</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "public"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># The database role to use when no client authentication is provided.</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Can (and probably should) differ from user in db-uri</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">db-anon-role</span><span style="color:#032F62;--shiki-dark:#96D0FF"> =</span><span style="color:#032F62;--shiki-dark:#96D0FF"> "postgres"</span></span></code></pre>
+<p>用设置好的配置文件启动postgrest</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">cd</span><span style="color:#032F62;--shiki-dark:#96D0FF"> /opt/postgrest</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ./postgrest</span><span style="color:#032F62;--shiki-dark:#96D0FF"> default.conf</span></span></code></pre>
+<p>启动之后，就会看到日志直接输出，可以通过Ctrl-C停止程序。我们可以通过调整将日志输出到日志文件，并且后台运行程序，日志文件应该保存在当前用户空间中，否则会出现权限问题。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> nohup</span><span style="color:#032F62;--shiki-dark:#96D0FF"> postgrest</span><span style="color:#032F62;--shiki-dark:#96D0FF"> default.con</span><span style="color:#24292E;--shiki-dark:#ADBAC7">f</span><span style="color:#D73A49;--shiki-dark:#F47067">></span><span style="color:#032F62;--shiki-dark:#96D0FF">~/postgrest.log</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> &#x26;</span></span></code></pre>
+<p>启动之后，我们就可以通过PostgREST进行Query或者Insertion了。</p>
+<p>如果想要停止PostgREST，需要先找到它的进程，然后kill就好了</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="shell"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">ps</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> -A</span><span style="color:#D73A49;--shiki-dark:#F47067"> |</span><span style="color:#6F42C1;--shiki-dark:#F69D50"> grep</span><span style="color:#032F62;--shiki-dark:#96D0FF"> postgrest</span><span style="color:#6A737D;--shiki-dark:#768390">  # 查看进程</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> lsof</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> -i:3000</span><span style="color:#6A737D;--shiki-dark:#768390">		# 查看端口，也会显示进程PID</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">kill</span><span style="color:#032F62;--shiki-dark:#96D0FF"> PID</span><span style="color:#6A737D;--shiki-dark:#768390">				# 杀死进程</span></span></code></pre>
+<h2 id="postgrest和nignx联合使用">PostgREST和Nignx联合使用</h2>
+<p>虽然PostgREST能够为我们提供强大的RESTful API帮助，但是它并未提供一些安全上的保障和措施。所以，在实际应用中，我们可以搭配强大的Nginx，用Nginx反向代理PostgREST。我们在Nginx的配置文件中加入如下配置：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">upstream</span><span style="color:#032F62;--shiki-dark:#96D0FF"> postgrest</span><span style="color:#032F62;--shiki-dark:#96D0FF"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">	server</span><span style="color:#032F62;--shiki-dark:#96D0FF"> localhost:3000</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">    keepalive</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 64</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">server</span><span style="color:#032F62;--shiki-dark:#96D0FF"> {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">	...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">	location</span><span style="color:#032F62;--shiki-dark:#96D0FF"> /api/</span><span style="color:#032F62;--shiki-dark:#96D0FF"> {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">        default_type</span><span style="color:#032F62;--shiki-dark:#96D0FF">  application/json</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">        proxy_hide_header</span><span style="color:#032F62;--shiki-dark:#96D0FF"> Content-Location</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">        add_header</span><span style="color:#032F62;--shiki-dark:#96D0FF"> Content-Location</span><span style="color:#032F62;--shiki-dark:#96D0FF">  /api/</span><span style="color:#24292E;--shiki-dark:#ADBAC7">$upstream_http_content_location;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">        proxy_set_header</span><span style="color:#032F62;--shiki-dark:#96D0FF">  Connection</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ""</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">        proxy_http_version</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 1.1</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">        proxy_pass</span><span style="color:#032F62;--shiki-dark:#96D0FF"> http://postgrest/</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">	...</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>然后就可以直接通过<code>http://hostname/api/</code>来对数据库进行操作</p>
+<p>参考资料：<a href="https://www.cnblogs.com/cunchen/p/9464115.html">【PostgREST 基本教程（一）】 PostgREST快速搭建 )</a></p>
+<p>使用教程：<a href="https://postgrest.org/en/stable/">官方文档</a></p> </div> <!-- Prev / Next Navigation --> <nav class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"> <a href="/writing/other-hexo主题yilia配置记录" class="studio-card group rounded-2xl p-4 transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+← Older Post
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> hexo下yilia主题博客个性化自定义 </div> </a> <a href="/writing/other-next主题配置记录" class="studio-card group rounded-2xl p-4 text-right transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+Newer Post →
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> NexT主题配置记录 </div> </a> </nav> <!-- Giscus Comments (Dark/Light synced) --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z18hnpy" prefix="r1" component-url="/_astro/GiscusComments.B4s524vO.js" component-export="default" renderer-url="/_astro/client.C5RI7xnT.js" props="{}" ssr client="visible" opts="{&quot;name&quot;:&quot;GiscusComments&quot;,&quot;value&quot;:true}"></astro-island> </div> <!-- Sticky Desktop Table of Contents --> <aside class="hidden lg:col-span-3 lg:block"> <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-4 backdrop-blur-sm"> <div lang="en" class="mb-3 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-subtle)]">
+On This Page
+</div> <ul class="space-y-1.5 text-xs"> <li class="pl-2.5"> <a href="#postgrest的配置" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> PostgREST的配置 </a> </li><li class="pl-2.5"> <a href="#postgrest和nignx联合使用" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> PostgREST和Nignx联合使用 </a> </li> </ul> </div> </aside> </div> </article>  </main> <footer lang="en" class="relative z-10 mt-20 border-t border-[var(--border)] bg-[var(--bg)]/70 backdrop-blur-sm"> <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 sm:flex-row sm:items-center sm:justify-between"> <p class="text-xs text-[var(--fg-subtle)]">
+© 2026 Shenghao Zhang </p> <div class="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[var(--fg-subtle)]">  <span>
+Visitors  <span id="busuanzi_value_site_uv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span> <span>
+Views  <span id="busuanzi_value_site_pv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span>  <a href="/writing" class="transition hover:text-[var(--fg-muted)]">
+Notes
+</a> <span>·</span> <a href="/rss.xml" class="transition hover:text-[var(--fg-muted)]">RSS</a> </div> </div> </footer> <script>
+        (function () {
+          const bar = document.getElementById('reading-progress-bar');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script> <!-- Global helper to add copy button to code blocks --> <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.prose-studio pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.lang = 'en';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)] opacity-0 transition hover:text-[var(--fg)] group-hover:opacity-100';
+          btn.textContent = 'Copy';
+          pre.classList.add('group');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch (_) {}
+          });
+          pre.appendChild(btn);
+        });
+      });
+    </script> </body> </html>

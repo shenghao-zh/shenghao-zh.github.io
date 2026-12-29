@@ -1,0 +1,632 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="最近在Android开发的过程中，使用WorkerManager的时候产生了报错java.util.ConcurrentModificationException，于是就到网上进行查询，感觉这篇文章讲述的比较详尽，记录学习一下。 原文原载于java.util.Concurrent…"><meta name="generator" content="Astro v5.18.2"><title>Java异常java.util.ConcurrentModificationException详解（转载） — Shenghao Zhang</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Shenghao Zhang RSS" href="/rss.xml"><!-- Fonts: Inter + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme FOUC before first paint --><script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><script defer src="https://events.vercount.one/js"></script><link rel="stylesheet" href="/_astro/index.iH1omVNy.css"></head> <body class="relative flex min-h-screen flex-col antialiased selection:bg-sky-500/20">  <div id="reading-progress-bar" class="fixed top-0 left-0 z-[70] h-[2.5px] w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-[width] duration-75" aria-hidden="true"></div> <header lang="en" class="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl"> <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main Navigation"> <!-- Brand --> <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--fg)]"> <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-tech text-[11px] font-semibold text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+SZ
+</span>
+Shenghao Zhang
+</a> <!-- Center Links --> <div class="hidden items-center gap-1 md:flex"> <a href="/" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> <!-- Right Controls --> <div class="flex items-center gap-1.5"> <button id="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer"> <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2"></path> <path d="M12 20v2"></path> <path d="m4.93 4.93 1.41 1.41"></path> <path d="m17.66 17.66 1.41 1.41"></path> <path d="M2 12h2"></path> <path d="M20 12h2"></path> <path d="m6.34 17.66-1.41 1.41"></path> <path d="m19.07 4.93-1.41 1.41"></path> </svg> <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] md:hidden cursor-pointer"> <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="4" x2="20" y1="7" y2="7"></line> <line x1="4" x2="20" y1="12" y2="12"></line> <line x1="4" x2="20" y1="17" y2="17"></line> </svg> </button> </div> </nav> <div id="mobile-menu-panel" class="mx-auto hidden max-w-4xl flex-col gap-1 border-t border-[var(--border)] px-4 py-2 md:hidden"> <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> </header> <script>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobilePanel = document.getElementById('mobile-menu-panel');
+
+    themeBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+    });
+
+    mobileBtn?.addEventListener('click', () => {
+      mobilePanel?.classList.toggle('hidden');
+      mobilePanel?.classList.toggle('flex');
+    });
+  })();
+</script> <main class="relative z-10 flex-1">  <article class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"> <!-- Breadcrumb --> <div lang="en" class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--fg-subtle)]"> <a href="/writing" class="transition hover:text-[var(--accent)]">
+← All posts
+</a> <span>/</span> <span class="text-[var(--accent)]">Java</span> </div> <!-- Article Header --> <header class="mb-10 border-b border-[var(--border)] pb-8"> <h1 data-pagefind-body class="max-w-4xl text-2xl font-semibold leading-tight tracking-tight text-[var(--fg)] sm:text-4xl"> Java异常java.util.ConcurrentModificationException详解（转载） </h1> <!-- Inline Natural Article Metadata --> <div lang="en" class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-xs text-[var(--fg-muted)]"> <span>2021-08-02</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 2,633 words
+</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 9 min read
+</span>  <span class="text-[var(--fg-subtle)]">·</span> <span> <span id="busuanzi_value_page_pv" class="text-[var(--fg)]">--</span> 
+views
+</span>  </div> <!-- Tags --> <div class="mt-4 flex flex-wrap gap-1.5"> <span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#Java </span><span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#Bug </span> </div> </header> <!-- Main 2-Column Reading Layout (Content + Sticky TOC) --> <div class="grid grid-cols-1 gap-10 lg:grid-cols-12"> <div class="min-w-0 lg:col-span-9"> <div data-pagefind-body class="prose prose-studio max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline"> <p>最近在Android开发的过程中，使用WorkerManager的时候产生了报错java.util.ConcurrentModificationException，于是就到网上进行查询，感觉这篇文章讲述的比较详尽，记录学习一下。</p>
+<p>原文原载于<a href="https://www.cnblogs.com/snowater/p/8024776.html">java.util.ConcurrentModificationException 异常问题详解</a></p>
+<p>在Java开发过程中，使用iterator遍历集合的同时对集合进行修改就会出现java.util.ConcurrentModificationException异常，本文就以ArrayList为例去理解和解决这种异常。</p>
+<h2 id="一单线程情况下问题分析及解决方案">一、单线程情况下问题分析及解决方案</h2>
+<h3 id="11-问题复现">1.1 问题复现</h3>
+<p>先上一段抛异常的代码。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> test1</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()  {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    ArrayList</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">arrayList</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ArrayList&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">valueOf</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(i));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">    // 复现方法一</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Iterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">iterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Integer</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(integer);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">    // 复现方法二</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    iterator </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">iterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (Integer</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> value</span><span style="color:#D73A49;--shiki-dark:#F47067"> :</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> arrayList) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Integer</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(integer);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>在这个代码中展示了两种能抛异常的实现方式。</p>
+<h3 id="12问题原因分析">1.2、问题原因分析</h3>
+<p>先来看实现方法一，方法一中使用Iterator遍历ArrayList， 抛出异常的是iterator.next()。看下Iterator next方法实现源码</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> E </span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">    checkForComodification</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> cursor;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (i </span><span style="color:#D73A49;--shiki-dark:#F47067">>=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> size)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> NoSuchElementException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    Object</span><span style="color:#24292E;--shiki-dark:#F69D50">[] </span><span style="color:#24292E;--shiki-dark:#ADBAC7">elementData</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ArrayList.this.elementData;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (i </span><span style="color:#D73A49;--shiki-dark:#F47067">>=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> elementData.length)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> ConcurrentModificationException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    cursor </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 1</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    return</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (E) elementData[lastRet </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i];</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">final</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> checkForComodification</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (modCount </span><span style="color:#D73A49;--shiki-dark:#F47067">!=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> expectedModCount)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> ConcurrentModificationException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>在next方法中首先调用了checkForComodification方法，该方法会判断modCount是否等于expectedModCount，不等于就会抛出java.util.ConcurrentModificationExcepiton异常。</p>
+<p>我们接下来跟踪看一下modCount和expectedModCount的赋值和修改。</p>
+<p>modCount是ArrayList的一个属性，继承自抽象类AbstractList，用于表示ArrayList对象被修改次数。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">1</span><span style="color:#D73A49;--shiki-dark:#F47067"> protected</span><span style="color:#D73A49;--shiki-dark:#F47067"> transient</span><span style="color:#D73A49;--shiki-dark:#F47067"> int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> modCount</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span></code></pre>
+<p>整个ArrayList中修改modCount的方法比较多，有add、remove、clear、ensureCapacityInternal等，凡是设计到ArrayList对象修改的都会自增modCount属性。</p>
+<p>在创建Iterator的时候会将modCount赋值给expectedModCount，在遍历ArrayList过程中，没有其他地方可以设置expectedModCount了，因此遍历过程中expectedModCount会一直保持初始值20（调用add方法添加了20个元素，修改了20次）。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">1</span><span style="color:#D73A49;--shiki-dark:#F47067"> int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> expectedModCount</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> modCount; </span><span style="color:#6A737D;--shiki-dark:#768390">// 创建对象时初始化</span></span></code></pre>
+<p>遍历的时候是不会触发modCount自增的，但是遍历到integer.intValue() == 5的时候，执行了一次arrayList.remove(integer)，这行代码执行后modCount++变为了21，但此时的expectedModCount仍然为20。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">final</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> checkForComodification</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">	if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (modCount </span><span style="color:#D73A49;--shiki-dark:#F47067">!=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> expectedModCount)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">		throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> ConcurrentModificationException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>在执行next方法时，遇到modCount != expectedModCount方法，导致抛出异常java.util.ConcurrentModificationException。</p>
+<p>明白了抛出异常的过程，但是为什么要这么做呢？很明显这么做是为了阻止程序员在不允许修改的时候修改对象，起到保护作用，避免出现未知异常。引用网上的一段解释，<a href="http://lz12366.iteye.com/blog/675016">点击查看解释来源</a></p>
+<blockquote>
+<p>Iterator 是工作在一个独立的线程中，并且拥有一个 mutex 锁。
+Iterator 被创建之后会建立一个指向原来对象的单链索引表，当原来的对象数量发生变化时，这个索引表的内容不会同步改变。
+当索引指针往后移动的时候就找不到要迭代的对象，所以按照 fail-fast 原则 Iterator 会马上抛出 java.util.ConcurrentModificationException 异常。
+所以 Iterator 在工作的时候是不允许被迭代的对象被改变的。但你可以使用 Iterator 本身的方法 remove() 来删除对象， Iterator.remove() 方法会在删除当前迭代对象的同时维护索引的一致性。</p>
+</blockquote>
+<p>再来分析下第二种for循环抛异常的原因：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> forEach</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Consumer</span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;?</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> super</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> E</span><span style="color:#D73A49;--shiki-dark:#F47067">></span><span style="color:#24292E;--shiki-dark:#ADBAC7"> action) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Objects.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">requireNonNull</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(action);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    final</span><span style="color:#D73A49;--shiki-dark:#F47067"> int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> expectedModCount</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> modCount;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    @</span><span style="color:#D73A49;--shiki-dark:#F47067">SuppressWarnings</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"unchecked"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    final</span><span style="color:#D73A49;--shiki-dark:#F47067"> E</span><span style="color:#24292E;--shiki-dark:#F69D50">[] </span><span style="color:#24292E;--shiki-dark:#ADBAC7">elementData</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">E</span><span style="color:#24292E;--shiki-dark:#ADBAC7">[]) </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">this</span><span style="color:#24292E;--shiki-dark:#ADBAC7">.elementData;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    final</span><span style="color:#D73A49;--shiki-dark:#F47067"> int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> size</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> this</span><span style="color:#24292E;--shiki-dark:#ADBAC7">.size;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; modCount </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> expectedModCount </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x26;&#x26;</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> size; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        action.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">accept</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(elementData[i]);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (modCount </span><span style="color:#D73A49;--shiki-dark:#F47067">!=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> expectedModCount) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> ConcurrentModificationException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>在for循环中一开始也是对expectedModCount采用modCount进行赋值。在进行for循环时每次都会有判定条件modCount == expectedModCount，当执行完arrayList.remove(integer)之后，该判定条件返回false退出循环，然后执行if语句，结果同样抛出java.util.ConcurrentModificationException异常。</p>
+<p>这两种复现方法实际上都是同一个原因导致的。</p>
+<h3 id="13-问题解决方案">1.3 问题解决方案</h3>
+<p>上述的两种复现方法都是在单线程运行的，先来说明单线程中的解决方案：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> test2</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    ArrayList</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">arrayList</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ArrayList&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">valueOf</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(i));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Iterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">iterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Integer</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>这种解决方案最核心的就是调用iterator.remove()方法。我们看看该方法源码为什么这个方法能避免抛出异常</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (lastRet </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> IllegalStateException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">    checkForComodification</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        ArrayList.this.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(lastRet);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        cursor </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> lastRet;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        lastRet </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#D73A49;--shiki-dark:#F47067"> -</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        expectedModCount </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> modCount;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (IndexOutOfBoundsException </span><span style="color:#E36209;--shiki-dark:#F69D50">ex</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> ConcurrentModificationException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>在iterator.remove()方法中，同样调用了ArrayList自身的remove方法，但是调用完之后并非就return了，而是expectedModCount = modCount重置了expectedModCount值，使二者的值继续保持相等。</p>
+<p>针对forEach循环并没有修复方案，因此在遍历过程中同时需要修改ArrayList对象，则需要采用iterator遍历。</p>
+<p>上面提出的解决方案调用的是iterator.remove()方法，如果不仅仅是想调用remove方法移除元素，还想增加元素，或者替换元素，是否可以呢？浏览Iterator源码可以发现这是不行的，Iterator只提供了remove方法。</p>
+<p>但是ArrayList实现了ListIterator接口，ListIterator类继承了Iter，这些操作都是可以实现的，使用示例如下：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (lastRet </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> IllegalStateException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">    checkForComodification</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        ArrayList.this.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(lastRet);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        cursor </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> lastRet;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        lastRet </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#D73A49;--shiki-dark:#F47067"> -</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        expectedModCount </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> modCount;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (IndexOutOfBoundsException </span><span style="color:#E36209;--shiki-dark:#F69D50">ex</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> ConcurrentModificationException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<h2 id="二-多线程情况下的问题分析及解决方案">二、 多线程情况下的问题分析及解决方案</h2>
+<p>单线程问题解决了，再来看看多线程情况。</p>
+<h3 id="21-问题复现">2.1 问题复现</h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> test4</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">	ArrayList</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">arrayList</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ArrayList&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">	for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">		arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">valueOf</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(i));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">	Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> thread1</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Runnable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        @</span><span style="color:#D73A49;--shiki-dark:#F47067">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> run</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            ListIterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">listIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread1 "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">().</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    Thread.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">sleep</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1000</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (InterruptedException </span><span style="color:#E36209;--shiki-dark:#F69D50">e</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    e.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">printStackTrace</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">	});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">	Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> thread2</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Runnable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        @</span><span style="color:#D73A49;--shiki-dark:#F47067">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> run</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            ListIterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">listIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread2 "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">().</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    thread1.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">start</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    thread2.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">start</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>在个测试代码中，开启两个线程，一个线程遍历，另外一个线程遍历加修改。程序输出结果如下</p>
+<blockquote>
+<p>thread1 0
+thread2 0
+thread2 1
+thread2 2
+thread2 3
+thread2 4
+thread2 5
+thread2 6
+thread2 7
+thread2 8
+thread2 9
+thread2 10
+thread2 11
+thread2 12
+thread2 13
+thread2 14
+thread2 15
+thread2 16
+thread2 17
+thread2 18
+thread2 19
+Exception in thread “Thread-0” java.util.ConcurrentModificationException
+at java.util.ArrayList<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>t</mi><mi>r</mi><mi mathvariant="normal">.</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>c</mi><mi>k</mi><mi>F</mi><mi>o</mi><mi>r</mi><mi>C</mi><mi>o</mi><mi>m</mi><mi>o</mi><mi>d</mi><mi>i</mi><mi>f</mi><mi>i</mi><mi>c</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo stretchy="false">(</mo><mi>A</mi><mi>r</mi><mi>r</mi><mi>a</mi><mi>y</mi><mi>L</mi><mi>i</mi><mi>s</mi><mi>t</mi><mi mathvariant="normal">.</mi><mi>j</mi><mi>a</mi><mi>v</mi><mi>a</mi><mo>:</mo><mn>901</mn><mo stretchy="false">)</mo><mi>a</mi><mi>t</mi><mi>j</mi><mi>a</mi><mi>v</mi><mi>a</mi><mi mathvariant="normal">.</mi><mi>u</mi><mi>t</mi><mi>i</mi><mi>l</mi><mi mathvariant="normal">.</mi><mi>A</mi><mi>r</mi><mi>r</mi><mi>a</mi><mi>y</mi><mi>L</mi><mi>i</mi><mi>s</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">Itr.checkForComodification(ArrayList.java:901)
+  at java.util.ArrayList</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord">.</span><span class="mord mathnormal">c</span><span class="mord mathnormal">h</span><span class="mord mathnormal">ec</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.0278em;">or</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mord mathnormal">o</span><span class="mord mathnormal">d</span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mord mathnormal">i</span><span class="mord mathnormal">c</span><span class="mord mathnormal">a</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal">o</span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mord mathnormal">L</span><span class="mord mathnormal">i</span><span class="mord mathnormal">s</span><span class="mord mathnormal">t</span><span class="mord">.</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">901</span><span class="mclose">)</span><span class="mord mathnormal">a</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord">.</span><span class="mord mathnormal">u</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord">.</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mord mathnormal">L</span><span class="mord mathnormal">i</span><span class="mord mathnormal">s</span><span class="mord mathnormal">t</span></span></span></span>Itr.next(ArrayList.java:851)
+at com.snow.ExceptionTest$1.run(ExceptionTest.java:74)
+at java.lang.Thread.run(Thread.java:745)</p>
+<p>Process finished with exit code 0</p>
+</blockquote>
+<h3 id="22-问题分析">2.2 问题分析</h3>
+<p>从上面代码执行结果可以看出thread2 遍历结束后，thread1 sleep完1000ms准备遍历第二个元素，next的时候抛出异常了。我们从时间点分析一下抛异常的原因</p>
+<table>
+<thead>
+<tr>
+<th>时间点</th>
+<th>arrayList.modCount</th>
+<th>thread1 iterator.expectedModCount</th>
+<th>thread2 iterator.expectedModCount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>thread start，初始化iterator</td>
+<td>20</td>
+<td>20</td>
+<td>20</td>
+</tr>
+<tr>
+<td>thread2.remove()调用之后</td>
+<td>21</td>
+<td>20</td>
+<td>21</td>
+</tr>
+</tbody>
+</table>
+<p>两个thread都是使用的同一个arrayList，thread2修改完后modCount = 21，此时thread2的expectedModCount = 21 可以一直遍历到结束；thread1的expectedModCount仍然为20，因为thread1的expectedModCount只是在初始化的时候赋值，其后并未被修改过。因此当arrayList的modCount被thread2修改为21之后，thread1想继续遍历必定会抛出异常了。</p>
+<p>在这个示例代码里面，两个thread，每个thread都有自己的iterator，当thread2通过iterator方法修改expectedModCount必定不会被thread1感知到。这个跟ArrayList非线程安全是无关的，即使这里面的ArrayList换成Vector也是一样的结果，不信上测试代码：</p>
+<p><a href="javascript:void(0);"><img src="https://common.cnblogs.com/images/copycode.gif" alt="复制代码"></a></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> test5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Vector</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">vector</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Vector&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        vector.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">valueOf</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(i));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> thread1</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Runnable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        @</span><span style="color:#D73A49;--shiki-dark:#F47067">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> run</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            ListIterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> vector.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">listIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread1 "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">().</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    Thread.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">sleep</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1000</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (InterruptedException </span><span style="color:#E36209;--shiki-dark:#F69D50">e</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    e.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">printStackTrace</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> thread2</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Runnable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        @</span><span style="color:#D73A49;--shiki-dark:#F47067">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> run</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            ListIterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> vector.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">listIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                Integer</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread2 "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    thread1.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">start</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    thread2.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">start</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>执行后输出结果为：</p>
+<blockquote>
+<p>thread1 0
+thread2 0
+thread2 1
+thread2 2
+thread2 3
+thread2 4
+thread2 5
+thread2 6
+thread2 7
+thread2 8
+thread2 9
+thread2 10
+thread2 11
+thread2 12
+thread2 13
+thread2 14
+thread2 15
+thread2 16
+thread2 17
+thread2 18
+thread2 19
+Exception in thread “Thread-0” java.util.ConcurrentModificationException
+at java.util.Vector<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>t</mi><mi>r</mi><mi mathvariant="normal">.</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>c</mi><mi>k</mi><mi>F</mi><mi>o</mi><mi>r</mi><mi>C</mi><mi>o</mi><mi>m</mi><mi>o</mi><mi>d</mi><mi>i</mi><mi>f</mi><mi>i</mi><mi>c</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo stretchy="false">(</mo><mi>V</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>o</mi><mi>r</mi><mi mathvariant="normal">.</mi><mi>j</mi><mi>a</mi><mi>v</mi><mi>a</mi><mo>:</mo><mn>1184</mn><mo stretchy="false">)</mo><mi>a</mi><mi>t</mi><mi>j</mi><mi>a</mi><mi>v</mi><mi>a</mi><mi mathvariant="normal">.</mi><mi>u</mi><mi>t</mi><mi>i</mi><mi>l</mi><mi mathvariant="normal">.</mi><mi>V</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>o</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">Itr.checkForComodification(Vector.java:1184)
+  at java.util.Vector</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord">.</span><span class="mord mathnormal">c</span><span class="mord mathnormal">h</span><span class="mord mathnormal">ec</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.0278em;">or</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mord mathnormal">o</span><span class="mord mathnormal">d</span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mord mathnormal">i</span><span class="mord mathnormal">c</span><span class="mord mathnormal">a</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal">o</span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">ec</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0278em;">or</span><span class="mord">.</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1184</span><span class="mclose">)</span><span class="mord mathnormal">a</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord">.</span><span class="mord mathnormal">u</span><span class="mord mathnormal">t</span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord">.</span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">ec</span><span class="mord mathnormal">t</span><span class="mord mathnormal" style="margin-right:0.0278em;">or</span></span></span></span>Itr.next(Vector.java:1137)
+at com.snow.ExceptionTest$3.run(ExceptionTest.java:112)
+at java.lang.Thread.run(Thread.java:745)</p>
+<p>Process finished with exit code 0</p>
+</blockquote>
+<p>test5()方法执行结果和test4()是相同的，那如何解决这个问题呢？</p>
+<h3 id="23-多线程下的解决方案">2.3 多线程下的解决方案</h3>
+<h4 id="231-方案一iterator遍历过程加同步锁锁住整个arraylist">2.3.1 方案一：iterator遍历过程加同步锁，锁住整个arrayList</h4>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> static</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> test5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">	ArrayList</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">arrayList</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ArrayList&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">	for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">		arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">valueOf</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(i));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> thread1</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Runnable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        @</span><span style="color:#D73A49;--shiki-dark:#F47067">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> run</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">             synchronized</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (arrayList) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                ListIterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">listIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">              	while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread1 "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">().</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                    try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                        Thread.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">sleep</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">100</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                   	} </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (InterruptedException </span><span style="color:#E36209;--shiki-dark:#F69D50">e</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                        e.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">printStackTrace</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">   	});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> thread2</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Runnable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        @</span><span style="color:#D73A49;--shiki-dark:#F47067">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> run</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            synchronized</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (arrayList) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                ListIterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> arrayList.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">listIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    Integer</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread2 "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                        iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">   	});</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">   	thread1.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">start</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    thread2.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">start</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p><a href="javascript:void(0);"><img src="https://common.cnblogs.com/images/copycode.gif" alt="复制代码"></a></p>
+<p>这种方案本质上是将多线程通过加锁来转变为单线程操作，确保同一时间内只有一个线程去使用iterator遍历arrayList，其它线程等待，效率显然是只有单线程的效率。</p>
+<h4 id="232-方案二使用copyonwritearraylist有坑要明白原理再用否则你就呆坑里吧">2.3.2 方案二：使用CopyOnWriteArrayList，有坑！要明白原理再用，否则你就呆坑里吧。</h4>
+<p>我们先来看代码，很有意思咯</p>
+<p><a href="javascript:void(0);"><img src="https://common.cnblogs.com/images/copycode.gif" alt="复制代码"></a></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> test6</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        List</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">list</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> CopyOnWriteArrayList&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 20</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">valueOf</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(i));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> thread1</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Runnable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            @</span><span style="color:#D73A49;--shiki-dark:#F47067">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> run</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                ListIterator</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">iterator</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">listIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                while</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread1 "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> iterator.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">().</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                    try</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                        Thread.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">sleep</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1000</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    } </span><span style="color:#D73A49;--shiki-dark:#F47067">catch</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (InterruptedException </span><span style="color:#E36209;--shiki-dark:#F69D50">e</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                        e.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">printStackTrace</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> thread2</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Thread</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> Runnable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            @</span><span style="color:#D73A49;--shiki-dark:#F47067">Override</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> run</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (Integer</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer</span><span style="color:#D73A49;--shiki-dark:#F47067"> :</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> list) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread2 "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                        list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(integer);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (Integer</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer</span><span style="color:#D73A49;--shiki-dark:#F47067"> :</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> list) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                    System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"thread2 again "</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> integer.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">intValue</span><span style="color:#24292E;--shiki-dark:#ADBAC7">());</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">                }</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">//                ListIterator&#x3C;Integer> iterator = list.listIterator();</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">//                while (iterator.hasNext()) {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">//                    Integer integer = iterator.next();</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">//                    System.out.println("thread2 " + integer.intValue());</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">//                    if (integer.intValue() == 5) {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">//                        iterator.remove();</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">//                    }</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">//                }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        thread1.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">start</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        thread2.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">start</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span></code></pre>
+<p><a href="javascript:void(0);"><img src="https://common.cnblogs.com/images/copycode.gif" alt="复制代码"></a></p>
+<p>先不分析，看执行结果，这个执行结果重点关注字体加粗部分。</p>
+<blockquote>
+<p>thread1 0
+thread2 0
+thread2 1
+thread2 2
+thread2 3
+<strong>thread2 4</strong>
+<strong>thread2 5</strong>
+<strong>thread2 6</strong>
+thread2 7
+thread2 8
+thread2 9
+thread2 10
+thread2 11
+thread2 12
+thread2 13
+thread2 14
+thread2 15
+thread2 16
+thread2 17
+thread2 18
+thread2 19
+thread2 again 0
+thread2 again 1
+thread2 again 2
+thread2 again 3
+<strong>thread2 again 4</strong>
+<strong>thread2 again 6</strong>
+thread2 again 7
+thread2 again 8
+thread2 again 9
+thread2 again 10
+thread2 again 11
+thread2 again 12
+thread2 again 13
+thread2 again 14
+thread2 again 15
+thread2 again 16
+thread2 again 17
+thread2 again 18
+thread2 again 19
+thread1 1
+thread1 2
+thread1 3
+thread1 4
+thread1 5
+thread1 6
+thread1 7
+thread1 8
+thread1 9
+thread1 10
+thread1 11
+thread1 12
+thread1 13
+thread1 14
+thread1 15
+thread1 16
+thread1 17
+thread1 18
+thread1 19</p>
+<p>Process finished with exit code 0</p>
+</blockquote>
+<p>我们先分析thread2的输出结果，第一次遍历将4 5 6都输出，情理之中；第一次遍历后删除掉了一个元素，第二次遍历输出4 6，符合我们的预期。</p>
+<p>再来看下thread1的输出结果，有意思的事情来了，thread1 仍然输出了4 5 6，什么鬼？thread1和thread2都是遍历list，list在thread1遍历第二个元素的时候就已经删除了一个元素了，为啥还能输出5？</p>
+<p>为了了解这个问题，需要了解CopyOnWriteArrayList是如何做到一边遍历的同时还能一边修改并且还不抛异常的。</p>
+<p>在这里不想再深入分析CopyOnWriteArrayList代码，后续会专门出一篇博客来解释这个类的源码的。</p>
+<p>这里说一下CopyOnWriteArrayList的解决思路，其实很简单：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">private</span><span style="color:#D73A49;--shiki-dark:#F47067"> transient</span><span style="color:#D73A49;--shiki-dark:#F47067"> volatile</span><span style="color:#D73A49;--shiki-dark:#F47067"> Object</span><span style="color:#24292E;--shiki-dark:#F69D50">[] </span><span style="color:#24292E;--shiki-dark:#ADBAC7">array;</span></span></code></pre>
+<p>CopyOnWriteArrayList本质上是对array数组的一个封装，一旦CopyOnWriteArrayList对象发生任何的修改都会new一个新的Object[]数组newElement，在newElement数组上执行修改操作，修改完成后将newElement赋值给array数组（array=newElement）。</p>
+<p>因为array是volatile的，因此它的修改对所有线程都可见。</p>
+<p>了解了CopyOnWriteArrayList的实现思路之后，我们再来分析上面代码test6为什么会出现那样的输出结果。先来看下thread1和thread2中用到的两种遍历方式的源码：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> forEach</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Consumer</span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;?</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> super</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> E</span><span style="color:#D73A49;--shiki-dark:#F47067">></span><span style="color:#24292E;--shiki-dark:#ADBAC7"> action) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">	if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (action </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> null</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) </span><span style="color:#D73A49;--shiki-dark:#F47067">throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> NullPointerException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">	// 在遍历开始前获取当前数组</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">	Object</span><span style="color:#24292E;--shiki-dark:#F69D50">[] </span><span style="color:#24292E;--shiki-dark:#ADBAC7">elements</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> getArray</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">	int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> len</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> elements.length;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">	for</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> len; </span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">i) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">		@</span><span style="color:#D73A49;--shiki-dark:#F47067">SuppressWarnings</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"unchecked"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) E</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> e</span><span style="color:#D73A49;--shiki-dark:#F47067"> =</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (E) elements[i];</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">		action.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">accept</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(e);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">	}</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ListIterator</span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#24292E;--shiki-dark:#ADBAC7">E</span><span style="color:#D73A49;--shiki-dark:#F47067">></span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> listIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        return</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> COWIterator&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">E</span><span style="color:#24292E;--shiki-dark:#ADBAC7">>(</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">getArray</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(), </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    static</span><span style="color:#D73A49;--shiki-dark:#F47067"> final</span><span style="color:#D73A49;--shiki-dark:#F47067"> class</span><span style="color:#6F42C1;--shiki-dark:#F69D50"> COWIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">E</span><span style="color:#24292E;--shiki-dark:#ADBAC7">> </span><span style="color:#D73A49;--shiki-dark:#F47067">implements</span><span style="color:#6F42C1;--shiki-dark:#6CB6FF"> ListIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">E</span><span style="color:#24292E;--shiki-dark:#ADBAC7">> {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">        /** Snapshot of the array */</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        private</span><span style="color:#D73A49;--shiki-dark:#F47067"> final</span><span style="color:#D73A49;--shiki-dark:#F47067"> Object</span><span style="color:#24292E;--shiki-dark:#F69D50">[] </span><span style="color:#24292E;--shiki-dark:#ADBAC7">snapshot;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">        /** Index of element to be returned by subsequent call to next.  */</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        private</span><span style="color:#D73A49;--shiki-dark:#F47067"> int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> cursor;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        private</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> COWIterator</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">Object</span><span style="color:#24292E;--shiki-dark:#ADBAC7">[] </span><span style="color:#E36209;--shiki-dark:#F69D50">elements</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#E36209;--shiki-dark:#F69D50"> initialCursor</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            cursor </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> initialCursor;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">            // 初始化为当前数组</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            snapshot </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> elements;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> remove</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">            // 已经不支持Iterator remove操作了！！</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> UnsupportedOperationException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#D73A49;--shiki-dark:#F47067"> boolean</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            return</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> cursor </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> snapshot.length;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        @</span><span style="color:#D73A49;--shiki-dark:#F47067">SuppressWarnings</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"unchecked"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        public</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> E </span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">next</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#D73A49;--shiki-dark:#F47067">!</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> hasNext</span><span style="color:#24292E;--shiki-dark:#ADBAC7">())</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">                throw</span><span style="color:#D73A49;--shiki-dark:#F47067"> new</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> NoSuchElementException</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            return</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (E) snapshot[cursor</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">];</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">        // 此处省略其他无关代码</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span></code></pre>
+<p>这两种遍历方式有个共同的特点：都在初始化的时候将当前数组保存下来了，之后的遍历都将会遍历这个数组，而不管array如何变化。</p>
+<table>
+<thead>
+<tr>
+<th>时间点</th>
+<th>CopyOnWriteArrayList的array</th>
+<th>thread1 iterator 初始化的Object数组</th>
+<th>thread2 第一次遍历forEach初始化的Object数组</th>
+<th>thread2 第二次遍历forEach初始化的Object数组</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>thread start</td>
+<td>假设为A</td>
+<td>A</td>
+<td>A</td>
+<td>/</td>
+</tr>
+<tr>
+<td>thread2 调用remove方法之后</td>
+<td>假设为B</td>
+<td>A</td>
+<td>A</td>
+<td>B</td>
+</tr>
+</tbody>
+</table>
+<p>有了这个时间节点表就很清楚了，thread1和thread2 start的时候都会将A数组初始化给自己的临时变量，之后遍历的也都是这个A数组，而不管CopyOnWriteArrayList中的array发生了什么变化。因此也就解释了thread1在thread2 remove掉一个元素之后为什么还会输出5了。在thread2中，第二次遍历初始化数组变成了当前的array，也就是修改后的B，因此不会有Integer.valueOf(5)这个元素了。</p>
+<p>从test6执行结果来看，CopyOnWriteArrayList确实能解决一边遍历一边修改并且还不会抛异常，但是这也是有<strong>代价</strong>的：</p>
+<p>(1) thread2对array数组的修改thread1并不能被动感知到，只能通过hashCode()方法去主动感知，否则就会一直使用修改前的数据</p>
+<p>(2) 每次修改都需要重新new一个数组，并且将array数组数据拷贝到new出来的数组中，效率会大幅下降</p>
+<p>此外CopyOnWriteArrayList中的ListIterator实现是不支持remove、add和set操作的，一旦调用就会抛出UnsupportedOperationException异常，因此test6注释代码34-41行中如果运行是会抛异常的。</p> </div> <!-- Prev / Next Navigation --> <nav class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"> <a href="/writing/algorithms-卡特兰数" class="studio-card group rounded-2xl p-4 transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+← Older Post
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> 卡特兰数 </div> </a> <a href="/writing/leetcode-1109-航班预订统计" class="studio-card group rounded-2xl p-4 text-right transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+Newer Post →
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> 1109. 航班预订统计 </div> </a> </nav> <!-- Giscus Comments (Dark/Light synced) --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z18hnpy" prefix="r1" component-url="/_astro/GiscusComments.B4s524vO.js" component-export="default" renderer-url="/_astro/client.C5RI7xnT.js" props="{}" ssr client="visible" opts="{&quot;name&quot;:&quot;GiscusComments&quot;,&quot;value&quot;:true}"></astro-island> </div> <!-- Sticky Desktop Table of Contents --> <aside class="hidden lg:col-span-3 lg:block"> <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-4 backdrop-blur-sm"> <div lang="en" class="mb-3 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-subtle)]">
+On This Page
+</div> <ul class="space-y-1.5 text-xs"> <li class="pl-2.5"> <a href="#一单线程情况下问题分析及解决方案" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 一、单线程情况下问题分析及解决方案 </a> </li><li class="pl-5"> <a href="#11-问题复现" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 1.1 问题复现 </a> </li><li class="pl-5"> <a href="#12问题原因分析" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 1.2、问题原因分析 </a> </li><li class="pl-5"> <a href="#13-问题解决方案" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 1.3 问题解决方案 </a> </li><li class="pl-2.5"> <a href="#二-多线程情况下的问题分析及解决方案" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 二、 多线程情况下的问题分析及解决方案 </a> </li><li class="pl-5"> <a href="#21-问题复现" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 2.1 问题复现 </a> </li><li class="pl-5"> <a href="#22-问题分析" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 2.2 问题分析 </a> </li><li class="pl-5"> <a href="#23-多线程下的解决方案" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 2.3 多线程下的解决方案 </a> </li> </ul> </div> </aside> </div> </article>  </main> <footer lang="en" class="relative z-10 mt-20 border-t border-[var(--border)] bg-[var(--bg)]/70 backdrop-blur-sm"> <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 sm:flex-row sm:items-center sm:justify-between"> <p class="text-xs text-[var(--fg-subtle)]">
+© 2026 Shenghao Zhang </p> <div class="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[var(--fg-subtle)]">  <span>
+Visitors  <span id="busuanzi_value_site_uv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span> <span>
+Views  <span id="busuanzi_value_site_pv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span>  <a href="/writing" class="transition hover:text-[var(--fg-muted)]">
+Notes
+</a> <span>·</span> <a href="/rss.xml" class="transition hover:text-[var(--fg-muted)]">RSS</a> </div> </div> </footer> <script>
+        (function () {
+          const bar = document.getElementById('reading-progress-bar');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script> <!-- Global helper to add copy button to code blocks --> <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.prose-studio pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.lang = 'en';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)] opacity-0 transition hover:text-[var(--fg)] group-hover:opacity-100';
+          btn.textContent = 'Copy';
+          pre.classList.add('group');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch (_) {}
+          });
+          pre.appendChild(btn);
+        });
+      });
+    </script> </body> </html>

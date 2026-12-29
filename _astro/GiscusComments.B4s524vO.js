@@ -1,0 +1,1 @@
+import"./jsx-runtime.D_zvdyIk.js";import{r as e}from"./index.DLkBFFtG.js";import{u as n}from"./usePreferences.pksr1vRq.js";const o={giscus:{enabled:!1}};function f(){e.useRef(null);const t=n(),{giscus:r}=o,s=r.enabled,u=t==="dark"?"dark_dimmed":"light";return e.useEffect(()=>{},[s]),e.useEffect(()=>{},[s,u]),null}export{f as default};

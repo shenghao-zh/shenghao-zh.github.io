@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="总结一下JAVA中常见的一些与数据结构有关的持有对象以及他们的常见的方法 (并不是全部因为全部太多了orz) | 方法 | 作用 | |--------------------|------------------| | boolean add(E e) | 在列表末尾添加元素 …"><meta name="generator" content="Astro v5.18.2"><title>Java链表、栈、队列、哈希表、集合 — Shenghao Zhang</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Shenghao Zhang RSS" href="/rss.xml"><!-- Fonts: Inter + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme FOUC before first paint --><script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><script defer src="https://events.vercount.one/js"></script><link rel="stylesheet" href="/_astro/index.iH1omVNy.css"></head> <body class="relative flex min-h-screen flex-col antialiased selection:bg-sky-500/20">  <div id="reading-progress-bar" class="fixed top-0 left-0 z-[70] h-[2.5px] w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-[width] duration-75" aria-hidden="true"></div> <header lang="en" class="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl"> <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main Navigation"> <!-- Brand --> <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--fg)]"> <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-tech text-[11px] font-semibold text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+SZ
+</span>
+Shenghao Zhang
+</a> <!-- Center Links --> <div class="hidden items-center gap-1 md:flex"> <a href="/" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> <!-- Right Controls --> <div class="flex items-center gap-1.5"> <button id="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer"> <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2"></path> <path d="M12 20v2"></path> <path d="m4.93 4.93 1.41 1.41"></path> <path d="m17.66 17.66 1.41 1.41"></path> <path d="M2 12h2"></path> <path d="M20 12h2"></path> <path d="m6.34 17.66-1.41 1.41"></path> <path d="m19.07 4.93-1.41 1.41"></path> </svg> <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] md:hidden cursor-pointer"> <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="4" x2="20" y1="7" y2="7"></line> <line x1="4" x2="20" y1="12" y2="12"></line> <line x1="4" x2="20" y1="17" y2="17"></line> </svg> </button> </div> </nav> <div id="mobile-menu-panel" class="mx-auto hidden max-w-4xl flex-col gap-1 border-t border-[var(--border)] px-4 py-2 md:hidden"> <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> </header> <script>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobilePanel = document.getElementById('mobile-menu-panel');
+
+    themeBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+    });
+
+    mobileBtn?.addEventListener('click', () => {
+      mobilePanel?.classList.toggle('hidden');
+      mobilePanel?.classList.toggle('flex');
+    });
+  })();
+</script> <main class="relative z-10 flex-1">  <article class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"> <!-- Breadcrumb --> <div lang="en" class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--fg-subtle)]"> <a href="/writing" class="transition hover:text-[var(--accent)]">
+← All posts
+</a> <span>/</span> <span class="text-[var(--accent)]">Java</span> </div> <!-- Article Header --> <header class="mb-10 border-b border-[var(--border)] pb-8"> <h1 data-pagefind-body class="max-w-4xl text-2xl font-semibold leading-tight tracking-tight text-[var(--fg)] sm:text-4xl"> Java链表、栈、队列、哈希表、集合 </h1> <!-- Inline Natural Article Metadata --> <div lang="en" class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-xs text-[var(--fg-muted)]"> <span>2021-07-01</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 1,871 words
+</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 6 min read
+</span>  <span class="text-[var(--fg-subtle)]">·</span> <span> <span id="busuanzi_value_page_pv" class="text-[var(--fg)]">--</span> 
+views
+</span>  </div> <!-- Tags --> <div class="mt-4 flex flex-wrap gap-1.5"> <span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#Java </span> </div> </header> <!-- Main 2-Column Reading Layout (Content + Sticky TOC) --> <div class="grid grid-cols-1 gap-10 lg:grid-cols-12"> <div class="min-w-0 lg:col-span-9"> <div data-pagefind-body class="prose prose-studio max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline"> <p>总结一下JAVA中常见的一些与数据结构有关的持有对象以及他们的常见的方法 (并不是全部因为全部太多了orz)</p>
+<h2 id="列表-list">列表 List</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boolean add(E e)</code></td>
+<td>在列表末尾添加元素</td>
+</tr>
+<tr>
+<td><code>void add(int index, E e)</code></td>
+<td>在指定的下标处添加元素</td>
+</tr>
+<tr>
+<td><code>void clear()</code></td>
+<td>清除列表中的所有元素</td>
+</tr>
+<tr>
+<td><code>boolean contains(Object o)</code></td>
+<td>判断列表中是否包含指定的元素</td>
+</tr>
+<tr>
+<td><code>E get(int index)</code></td>
+<td>返回指定下标出的元素</td>
+</tr>
+<tr>
+<td><code>int indexOf(Object o)</code></td>
+<td>返回指定元素的下标，如果列表中不存在返回-1</td>
+</tr>
+<tr>
+<td><code>boolean isEmpty()</code></td>
+<td>判断列表是否为空</td>
+</tr>
+<tr>
+<td><code>E remove(int index)</code></td>
+<td>删除指定下标处的元素</td>
+</tr>
+<tr>
+<td><code>boolean remove(Object o)</code></td>
+<td>删除指定元素，如果不存在返回<code>false</code></td>
+</tr>
+<tr>
+<td><code>E set(int index, E element)</code></td>
+<td>将指定下标处的元素用新的元素代替</td>
+</tr>
+<tr>
+<td><code>int size()</code></td>
+<td>返回列表的大小</td>
+</tr>
+<tr>
+<td><code>default void sort(Comparator&#x3C;? super E> c) </code></td>
+<td>对列表进行按照给定的Compartor的排序</td>
+</tr>
+<tr>
+<td><code>Object[] toArray()</code></td>
+<td>将列表转化为对应元素的一个数组</td>
+</tr>
+</tbody>
+</table>
+<h3 id="列表与数组之间的相互转化">列表与数组之间的相互转化</h3>
+<p>在实际使用中，数组和列表的相互转化也是经常需要用到的，奈何本人记性太差，老是记不住，印象中已经是查了N次了，果然好记性不如烂笔头，还是记一下吧，原文：<a href="https://blog.csdn.net/lpq374606827/article/details/93203927">Java List和Array之间的转换</a></p>
+<h4 id="array-转为list">Array 转为List</h4>
+<ol>
+<li>
+<p>实现方法 :java中数组转list使用Arrays.asList(T… a)方法。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> class</span><span style="color:#6F42C1;--shiki-dark:#F69D50"> Array2List</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    public</span><span style="color:#D73A49;--shiki-dark:#F47067"> static</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> main</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">String</span><span style="color:#24292E;--shiki-dark:#ADBAC7">[] </span><span style="color:#E36209;--shiki-dark:#F69D50">args</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        List</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">String</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">listA</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7">Arrays.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">asList</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"dog"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span><span style="color:#032F62;--shiki-dark:#96D0FF">"cat"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span><span style="color:#032F62;--shiki-dark:#96D0FF">"cow"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        String</span><span style="color:#24292E;--shiki-dark:#F69D50">[] </span><span style="color:#24292E;--shiki-dark:#ADBAC7">strs</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7">{</span><span style="color:#032F62;--shiki-dark:#96D0FF">"dog"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span><span style="color:#032F62;--shiki-dark:#96D0FF">"cat"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span><span style="color:#032F62;--shiki-dark:#96D0FF">"cow"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">};</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        List</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">String</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">listB</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Arrays.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">asList</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(strs);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(listA);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(listB);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+</li>
+<li>
+<p>注意事项</p>
+<p>1）<code>Arrays.asList()</code>方法返回的对象是Arrays的内部类，对list的操作仍然反映在原数组上，因此这个list是定长的，不支持add、remove操作；</p>
+<p>2）由于<code>asList</code>方法接受的泛型参数，因此不能用于基本类型，只能使用如下方法：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> class</span><span style="color:#6F42C1;--shiki-dark:#F69D50"> Array2List</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    public</span><span style="color:#D73A49;--shiki-dark:#F47067"> static</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> main</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">String</span><span style="color:#24292E;--shiki-dark:#ADBAC7">[] </span><span style="color:#E36209;--shiki-dark:#F69D50">args</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        int</span><span style="color:#24292E;--shiki-dark:#F69D50">[] </span><span style="color:#24292E;--shiki-dark:#ADBAC7">a</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7">{</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">2</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">3</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">4</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">5</span><span style="color:#24292E;--shiki-dark:#ADBAC7">};</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        List</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">Integer</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">list</span><span style="color:#D73A49;--shiki-dark:#F47067">=new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ArrayList&#x3C;>();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        for</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i</span><span style="color:#D73A49;--shiki-dark:#F47067">:</span><span style="color:#24292E;--shiki-dark:#ADBAC7">a){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(i);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(list);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+</li>
+</ol>
+<h4 id="list转为array">List转为Array</h4>
+<ol>
+<li>
+<p>实现：使用<code>list.toArray()</code></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">public</span><span style="color:#D73A49;--shiki-dark:#F47067"> class</span><span style="color:#6F42C1;--shiki-dark:#F69D50"> Array2List</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {    </span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    public</span><span style="color:#D73A49;--shiki-dark:#F47067"> static</span><span style="color:#D73A49;--shiki-dark:#F47067"> void</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> main</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">String</span><span style="color:#24292E;--shiki-dark:#ADBAC7">[] </span><span style="color:#E36209;--shiki-dark:#F69D50">args</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        List</span><span style="color:#24292E;--shiki-dark:#F69D50">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067">String</span><span style="color:#24292E;--shiki-dark:#F69D50">> </span><span style="color:#24292E;--shiki-dark:#ADBAC7">list</span><span style="color:#D73A49;--shiki-dark:#F47067">=new</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> ArrayList&#x3C;>();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"dog"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"cat"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">add</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">"cow"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        String</span><span style="color:#24292E;--shiki-dark:#F69D50">[] </span><span style="color:#24292E;--shiki-dark:#ADBAC7">animals</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7">list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">toArray</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">new</span><span style="color:#D73A49;--shiki-dark:#F47067"> String</span><span style="color:#24292E;--shiki-dark:#ADBAC7">[</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">]);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        for</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(String</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> animal</span><span style="color:#D73A49;--shiki-dark:#F47067">:</span><span style="color:#24292E;--shiki-dark:#ADBAC7">animals){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">            System.out.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">println</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(animal);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+</li>
+<li>
+<p>注意事项</p>
+<p>由于<code>list.toArray()</code>返回的是Object对象数组，如果我们想要转化为基本类型数组，比如说<code>List&#x3C;Integer></code>转化为<code>int[]</code>，那么可以使用<code>steam()</code>：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">list.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">stream</span><span style="color:#24292E;--shiki-dark:#ADBAC7">().</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">mapToInt</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(Integer</span><span style="color:#D73A49;--shiki-dark:#F47067">::</span><span style="color:#24292E;--shiki-dark:#ADBAC7">intValue).</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">toArray</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span></code></pre>
+</li>
+</ol>
+<h2 id="双端队列-deque-1">双端队列 Deque [1]</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>First Element (Head)</th>
+<th></th>
+<th><strong>Last Element (Tail)</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><em>Throws exception</em></td>
+<td><em>Special value</em></td>
+<td><em>Throws exception</em></td>
+<td><em>Special value</em></td>
+</tr>
+<tr>
+<td><strong>Insert</strong></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#addFirst(E)"><code>addFirst(e)</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#offerFirst(E)"><code>offerFirst(e)</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#addLast(E)"><code>addLast(e)</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#offerLast(E)"><code>offerLast(e)</code></a></td>
+</tr>
+<tr>
+<td><strong>Remove</strong></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#removeFirst()"><code>removeFirst()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#pollFirst()"><code>pollFirst()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#removeLast()"><code>removeLast()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#pollLast()"><code>pollLast()</code></a></td>
+</tr>
+<tr>
+<td><strong>Examine</strong></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#getFirst()"><code>getFirst()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#peekFirst()"><code>peekFirst()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#getLast()"><code>getLast()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#peekLast()"><code>peekLast()</code></a></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><strong><code>Queue</code> Method</strong></th>
+<th><strong>Equivalent <code>Deque</code> Method</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Queue.html#add(E)"><code>add(e)</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#addLast(E)"><code>addLast(e)</code></a></td>
+</tr>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Queue.html#offer(E)"><code>offer(e)</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#offerLast(E)"><code>offerLast(e)</code></a></td>
+</tr>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Queue.html#remove()"><code>remove()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#removeFirst()"><code>removeFirst()</code></a></td>
+</tr>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Queue.html#poll()"><code>poll()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#pollFirst()"><code>pollFirst()</code></a></td>
+</tr>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Queue.html#element()"><code>element()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#getFirst()"><code>getFirst()</code></a></td>
+</tr>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Queue.html#peek()"><code>peek()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#peek()"><code>peekFirst()</code></a></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><strong>Stack Method</strong></th>
+<th><strong>Equivalent <code>Deque</code> Method</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#push(E)"><code>push(e)</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#addFirst(E)"><code>addFirst(e)</code></a></td>
+</tr>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#pop()"><code>pop()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#removeFirst()"><code>removeFirst()</code></a></td>
+</tr>
+<tr>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#peek()"><code>peek()</code></a></td>
+<td><a href="https://docs.oracle.com/javase/7/docs/api/java/util/Deque.html#peekFirst()"><code>peekFirst()</code></a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="arraylist">ArrayList</h3>
+<p>ArrayList是List接口的可变数组实现，所有的方法和List基本一致。时间复杂度方面，增的时间复杂度均摊下来是常数的，但是几乎其他的操作都是线性时间复杂度，优点是常数因子相比于LinkedList来说比较小。</p>
+<table>
+<thead>
+<tr>
+<th>特有的方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>void ensureCapcity(int minCapacity)</code></td>
+<td>将动态数组进行扩容，确保列表能够容纳给定的最小容量</td>
+</tr>
+<tr>
+<td><code>void trimToSize()</code></td>
+<td>将动态数组的容量调整为数组中的元素个数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="linkedlist">LinkedList</h3>
+<p>LinkedList是List接口和Deque接口的双向链表实现，所拥有的方法为List接口和Deque接口的集合。链表实现使得增、删时间复杂度为O(1)，但是没有了ArrayList中的索引机制，导致对于特定位置的元素查询时间复杂度为O(n)。</p>
+<h2 id="图-map-键值对">图 Map （键值对）</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>void clear()</code></td>
+<td>清除图中所有的元素</td>
+</tr>
+<tr>
+<td><code>boolean containsKey(Object key)</code></td>
+<td>判断是否包含我们给定键的键值对</td>
+</tr>
+<tr>
+<td><code>boolean containsValue(Object value)</code></td>
+<td>判断是否包含我们给定值的键值对</td>
+</tr>
+<tr>
+<td><code>Set&#x3C;Map.Entry&#x3C;K, V>> entrySet()</code></td>
+<td>返回Map的集合(Set)视图</td>
+</tr>
+<tr>
+<td><code>V get (Object key)</code></td>
+<td>返回给定键的对应值，若不存在，返回null</td>
+</tr>
+<tr>
+<td><code>default V getOrDefault(Object key, V defaultValue)</code></td>
+<td>返回给定键的对应值，若不存在，返回设定的默认值</td>
+</tr>
+<tr>
+<td><code>boolean isEmpty()</code></td>
+<td>判断Map是否为空</td>
+</tr>
+<tr>
+<td><code>Set&#x3C;K> keySet()</code></td>
+<td>返回Map中键的集合(Set)视图</td>
+</tr>
+<tr>
+<td><code>V put(K key, V value)</code></td>
+<td>将给定的键值对插入到Map中，若已经存在对应的key，则替换value，返回旧的value，若不存在，返回null</td>
+</tr>
+<tr>
+<td><code>default V putIfAbsent(K key, V value)</code></td>
+<td>如果不存在给定的键的键值对，则插入，否则，返回当前键对应的值</td>
+</tr>
+<tr>
+<td><code>V remove(Object key)</code></td>
+<td>删除给定键的键值对</td>
+</tr>
+<tr>
+<td><code>default boolean remove(Object key, Object value)</code></td>
+<td>删除给定的键值对，返回是否删除成功</td>
+</tr>
+<tr>
+<td><code>default V replace(K key, V value)</code></td>
+<td>如果存在给定键的键值对，替换键的当前值为给定的新值</td>
+</tr>
+<tr>
+<td><code>default boolean replace(K key, V oldValue, V newValue)</code></td>
+<td>如果存在给定键值对，替换给定键值对中的值为新值，返回是否替换成功</td>
+</tr>
+<tr>
+<td><code>int size()</code></td>
+<td>返回Map中的键值对数目</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hashmap和hashtable">HashMap和Hashtable</h3>
+<p>Map接口的哈希表实现，HashMap基本与Hashtable相同，除了HashMap是异步的并且允许null key。时间复杂度方面，对于基本的增查操作 (get and put)，HashMap可以达到常数的时间复杂度。关于HashMap和Hashtable的区分，详情可以参考这一篇博文 <a href="https://www.cnblogs.com/lchzls/p/6714335.html">2</a></p>
+<p>构造器 Constructor：initialCapcacity和loadFactor影响HashMap的性能。当当前的entry数量超过loadFactor和当前容量的乘积，哈希表就会被rehash，扩容至原来的两倍 [3]。默认情况下initialCapacity为16，loadFactor为0.75，这样的情况下性能是 比较好的。</p>
+<table>
+<thead>
+<tr>
+<th>构造器 Constructor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HashMap(): 默认的initialCapacity为16，loadFactor为0.75</td>
+</tr>
+<tr>
+<td>HashMap(int initialCapacity)：设定初始化容量</td>
+</tr>
+<tr>
+<td>HashMap(int initialCapacity, float loadFactor)：设定初始化容量和负载系数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="treemap">TreeMap</h3>
+<p>NavigableMap接口的红黑树实现，具有排序的能力，默认情况对键值的进行默认的排序，也可以指定Comparator进行排序。TreeMap与普通 的Map不同的方法在于一些和键值顺序有关的函数，下面简要列举一下</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Map.Entry&#x3C;K,V> ceilingEntry(K key)</code></td>
+<td>最小的键大于等于给定值的键值对</td>
+</tr>
+<tr>
+<td><code>K ceilingKey(K key)</code></td>
+<td>最小的大于等于给定值的键</td>
+</tr>
+<tr>
+<td><code>NavigableSet&#x3C;K> descendingKeySet()</code></td>
+<td>降序排列的键集合</td>
+</tr>
+<tr>
+<td><code>NavigableMap&#x3C;K,V> descendingMap()</code></td>
+<td>按键降序排列的Map</td>
+</tr>
+<tr>
+<td><code>Map.Entry&#x3C;K,V> firstEntry()</code></td>
+<td>键最小的键值对</td>
+</tr>
+<tr>
+<td><code>K firstKey()</code></td>
+<td>最小的键</td>
+</tr>
+<tr>
+<td><code>Map.Entry&#x3C;K,v> floorEntry(K key)</code></td>
+<td>最大的键小于等于给定值的键值对</td>
+</tr>
+<tr>
+<td><code>K floorKey(K key)</code></td>
+<td>最大的小于等于给定值的键</td>
+</tr>
+<tr>
+<td><code>SortedMap&#x3C;K,V> headMap(K toKey)</code></td>
+<td>返回小于给定键的所有键值对的一个map</td>
+</tr>
+<tr>
+<td><code>NavigableMap&#x3C;K,V> headMap(K toKey, boolean inclusive)</code></td>
+<td>返回小于（或等于）给定键的所有键值对的一个map，如果没有则返回null</td>
+</tr>
+<tr>
+<td><code>Map.Entry&#x3C;K,V> higherEntry(K key)</code></td>
+<td>最小的键严格大于给定键的键值对</td>
+</tr>
+<tr>
+<td><code>K higherKey(K key)</code></td>
+<td>最小的严格大于给定键的键值对</td>
+</tr>
+<tr>
+<td><code>Map.Entry&#x3C;K,V> lastEntry()</code></td>
+<td>键最大的键值对</td>
+</tr>
+<tr>
+<td><code>K lastKey()</code></td>
+<td>最大的键</td>
+</tr>
+<tr>
+<td><code>Map.Entry&#x3C;K,V> lowerEntry(K key)</code></td>
+<td>最大的键严格小于给定键的键值对</td>
+</tr>
+<tr>
+<td><code>K lowerKey(K key)</code></td>
+<td>最大的严格小于给定键的键值对</td>
+</tr>
+<tr>
+<td><code>Map.Entry&#x3C;K,V>	pollFirstEntry()</code></td>
+<td>删除并返回键最小的键值对</td>
+</tr>
+<tr>
+<td><code>Map.Entry&#x3C;K,V>	pollLastEntry()</code></td>
+<td>删除并返回键最大的键值对</td>
+</tr>
+<tr>
+<td><code>SortedMap&#x3C;K,V> headMap(K toKey)</code></td>
+<td>返回大于等于给定键的所有键值对的一个map</td>
+</tr>
+<tr>
+<td><code>NavigableMap&#x3C;K,V> headMap(K toKey, boolean inclusive)</code></td>
+<td>返回大于（或等于）给定键的所有键值对的一个map，如果没有则返回null</td>
+</tr>
+</tbody>
+</table>
+<h2 id="集合-set-接口">集合 Set 接口</h2>
+<p>集合的方法就比较简单了，基本上都是之前的一些简单重复，简单列举一下</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>方法</th>
+<th>方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boolean add(E e)</code></td>
+<td><code>void clear()</code></td>
+<td><code>boolean contains(Object o)</code></td>
+</tr>
+<tr>
+<td><code>boolean equals(Object o)</code></td>
+<td><code>boolean isEmpty()</code></td>
+<td><code>boolean remove(Object o)</code></td>
+</tr>
+<tr>
+<td><code>int size()</code></td>
+<td><code>Object[] toArray()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>常用的集合类有HashSet（基于HashMap实现）以及它的子类LinkedHashSet。</p>
+<h2 id="参考资料">参考资料</h2>
+<p>[1] <a href="https://docs.oracle.com/javase/8/docs/api/java/util/Deque.html">Deque (Java Platform SE 8 ) (oracle.com)</a></p>
+<p>[2] <a href="https://www.cnblogs.com/lchzls/p/6714335.html">JAVA中HashMap和Hashtable区别 - 知我者，足以 - 博客园 (cnblogs.com)</a></p>
+<p>[3] <a href="https://www.cnblogs.com/crelle/p/13657214.html">HashMap中的Initial Capacity和Load Factory - 我要去巴萨 - 博客园 (cnblogs.com)</a></p> </div> <!-- Prev / Next Navigation --> <nav class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"> <a href="/writing/bug-bugwsl问题-temporary-failure-resolving-archive-ubuntu-com" class="studio-card group rounded-2xl p-4 transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+← Older Post
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> WSL问题:Temporary failure resolving &#39;archive.ubuntu.com&#39; </div> </a> <a href="/writing/java-java-简单的计算器" class="studio-card group rounded-2xl p-4 text-right transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+Newer Post →
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> Java实现一个简单的计算器 </div> </a> </nav> <!-- Giscus Comments (Dark/Light synced) --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z18hnpy" prefix="r1" component-url="/_astro/GiscusComments.B4s524vO.js" component-export="default" renderer-url="/_astro/client.C5RI7xnT.js" props="{}" ssr client="visible" opts="{&quot;name&quot;:&quot;GiscusComments&quot;,&quot;value&quot;:true}"></astro-island> </div> <!-- Sticky Desktop Table of Contents --> <aside class="hidden lg:col-span-3 lg:block"> <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-4 backdrop-blur-sm"> <div lang="en" class="mb-3 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-subtle)]">
+On This Page
+</div> <ul class="space-y-1.5 text-xs"> <li class="pl-2.5"> <a href="#列表-list" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 列表 List </a> </li><li class="pl-5"> <a href="#列表与数组之间的相互转化" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 列表与数组之间的相互转化 </a> </li><li class="pl-2.5"> <a href="#双端队列-deque-1" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 双端队列 Deque [1] </a> </li><li class="pl-5"> <a href="#arraylist" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> ArrayList </a> </li><li class="pl-5"> <a href="#linkedlist" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> LinkedList </a> </li><li class="pl-2.5"> <a href="#图-map-键值对" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 图 Map （键值对） </a> </li><li class="pl-5"> <a href="#hashmap和hashtable" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> HashMap和Hashtable </a> </li><li class="pl-5"> <a href="#treemap" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> TreeMap </a> </li><li class="pl-2.5"> <a href="#集合-set-接口" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 集合 Set 接口 </a> </li><li class="pl-2.5"> <a href="#参考资料" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 参考资料 </a> </li> </ul> </div> </aside> </div> </article>  </main> <footer lang="en" class="relative z-10 mt-20 border-t border-[var(--border)] bg-[var(--bg)]/70 backdrop-blur-sm"> <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 sm:flex-row sm:items-center sm:justify-between"> <p class="text-xs text-[var(--fg-subtle)]">
+© 2026 Shenghao Zhang </p> <div class="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[var(--fg-subtle)]">  <span>
+Visitors  <span id="busuanzi_value_site_uv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span> <span>
+Views  <span id="busuanzi_value_site_pv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span>  <a href="/writing" class="transition hover:text-[var(--fg-muted)]">
+Notes
+</a> <span>·</span> <a href="/rss.xml" class="transition hover:text-[var(--fg-muted)]">RSS</a> </div> </div> </footer> <script>
+        (function () {
+          const bar = document.getElementById('reading-progress-bar');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script> <!-- Global helper to add copy button to code blocks --> <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.prose-studio pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.lang = 'en';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)] opacity-0 transition hover:text-[var(--fg)] group-hover:opacity-100';
+          btn.textContent = 'Copy';
+          pre.classList.add('group');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch (_) {}
+          });
+          pre.appendChild(btn);
+        });
+      });
+    </script> </body> </html>

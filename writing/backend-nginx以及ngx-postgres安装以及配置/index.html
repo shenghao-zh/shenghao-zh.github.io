@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="最近在做一个项目，需要讲Android App和服务器上的PostgreSQL进行连接，但是Android Studio不能够直接通过JDBC进行连接，所以选择通过Nginx作为中间服务器对PostgreSQL进行操作。以下简单记录一下安装nginx和配置ngx_postgres的…"><meta name="generator" content="Astro v5.18.2"><title>Nginx以及ngx_postgres安装以及配置 — Shenghao Zhang</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Shenghao Zhang RSS" href="/rss.xml"><!-- Fonts: Inter + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme FOUC before first paint --><script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><script defer src="https://events.vercount.one/js"></script><link rel="stylesheet" href="/_astro/index.iH1omVNy.css"></head> <body class="relative flex min-h-screen flex-col antialiased selection:bg-sky-500/20">  <div id="reading-progress-bar" class="fixed top-0 left-0 z-[70] h-[2.5px] w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-[width] duration-75" aria-hidden="true"></div> <header lang="en" class="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl"> <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main Navigation"> <!-- Brand --> <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--fg)]"> <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-tech text-[11px] font-semibold text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+SZ
+</span>
+Shenghao Zhang
+</a> <!-- Center Links --> <div class="hidden items-center gap-1 md:flex"> <a href="/" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> <!-- Right Controls --> <div class="flex items-center gap-1.5"> <button id="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer"> <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2"></path> <path d="M12 20v2"></path> <path d="m4.93 4.93 1.41 1.41"></path> <path d="m17.66 17.66 1.41 1.41"></path> <path d="M2 12h2"></path> <path d="M20 12h2"></path> <path d="m6.34 17.66-1.41 1.41"></path> <path d="m19.07 4.93-1.41 1.41"></path> </svg> <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] md:hidden cursor-pointer"> <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="4" x2="20" y1="7" y2="7"></line> <line x1="4" x2="20" y1="12" y2="12"></line> <line x1="4" x2="20" y1="17" y2="17"></line> </svg> </button> </div> </nav> <div id="mobile-menu-panel" class="mx-auto hidden max-w-4xl flex-col gap-1 border-t border-[var(--border)] px-4 py-2 md:hidden"> <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> </header> <script>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobilePanel = document.getElementById('mobile-menu-panel');
+
+    themeBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+    });
+
+    mobileBtn?.addEventListener('click', () => {
+      mobilePanel?.classList.toggle('hidden');
+      mobilePanel?.classList.toggle('flex');
+    });
+  })();
+</script> <main class="relative z-10 flex-1">  <article class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"> <!-- Breadcrumb --> <div lang="en" class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--fg-subtle)]"> <a href="/writing" class="transition hover:text-[var(--accent)]">
+← All posts
+</a> <span>/</span> <span class="text-[var(--accent)]">Backend</span> </div> <!-- Article Header --> <header class="mb-10 border-b border-[var(--border)] pb-8"> <h1 data-pagefind-body class="max-w-4xl text-2xl font-semibold leading-tight tracking-tight text-[var(--fg)] sm:text-4xl"> Nginx以及ngx_postgres安装以及配置 </h1> <!-- Inline Natural Article Metadata --> <div lang="en" class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-xs text-[var(--fg-muted)]"> <span>2021-07-06</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 729 words
+</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 3 min read
+</span>  <span class="text-[var(--fg-subtle)]">·</span> <span> <span id="busuanzi_value_page_pv" class="text-[var(--fg)]">--</span> 
+views
+</span>  </div> <!-- Tags --> <div class="mt-4 flex flex-wrap gap-1.5"> <span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#Nginx </span><span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#PostgreSQL </span> </div> </header> <!-- Main 2-Column Reading Layout (Content + Sticky TOC) --> <div class="grid grid-cols-1 gap-10 lg:grid-cols-12"> <div class="min-w-0 lg:col-span-9"> <div data-pagefind-body class="prose prose-studio max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline"> <p>最近在做一个项目，需要讲Android App和服务器上的PostgreSQL进行连接，但是Android Studio不能够直接通过JDBC进行连接，所以选择通过Nginx作为中间服务器对PostgreSQL进行操作。以下简单记录一下安装nginx和配置ngx_postgres的过程</p>
+<p>首先，由于我们在手动安装的过程中需要对nginx的源码进行编译，所以首先系统中必须具有C/C++的编译器，如果没有，手动安装一下</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="color:#032F62;--shiki-dark:#96D0FF"> install</span><span style="color:#032F62;--shiki-dark:#96D0FF"> gcc</span><span style="color:#6A737D;--shiki-dark:#768390"> # 安装C语言编译器gcc</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">sudo</span><span style="color:#032F62;--shiki-dark:#96D0FF"> apt-get</span><span style="color:#032F62;--shiki-dark:#96D0FF"> install</span><span style="color:#032F62;--shiki-dark:#96D0FF"> g++</span><span style="color:#6A737D;--shiki-dark:#768390"> # 安装C++编译器g++</span></span></code></pre>
+<p>接下来依次安装我们需要的包，这里我全部安装到<code>~/packages</code>路径下。对于压缩包使用<code>wget address</code>命令下载，使用<code>tar -zxvf filename.tar.gz</code>进行解压；对于github上的仓库，使用<code>git clone github_address</code>克隆到本地。</p>
+<ul>
+<li>
+<p>nginx <a href="http://nginx.org/download/nginx-1.20.1.tar.gz">http://nginx.org/download/nginx-1.20.1.tar.gz</a></p>
+<p>在官网<a href="http://nginx.org/download/%E6%89%BE%E5%88%B0%E5%AF%B9%E5%BA%94%E7%9A%84%E5%8E%8B%E7%BC%A9%E5%8C%85%EF%BC%8C%E7%84%B6%E5%90%8E%E4%B8%8B%E8%BD%BD%E8%A7%A3%E5%8E%8B">http://nginx.org/download/找到对应的压缩包，然后下载解压</a></p>
+</li>
+<li>
+<p>ngx_postgres <a href="https://github.com/FRiCKLE/ngx_postgres.git">https://github.com/FRiCKLE/ngx_postgres.git</a></p>
+</li>
+<li>
+<p>ngx_postgres还需要下载安装libpq，否则就会在编译的时候出现错误</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>./configure: error: ngx_postgres addon was unable to find the libpq library.</span></span></code></pre>
+<p>使用<code>sudo apt-get install libpq-dev</code>进行安装</p>
+</li>
+<li>
+<p>ngx_devel_kit <a href="https://github.com/vision5/ngx_devel_kit.git">https://github.com/vision5/ngx_devel_kit.git</a></p>
+</li>
+<li>
+<p>rds-json-nginx-module <a href="https://github.com/openresty/rds-json-nginx-module.git">https://github.com/openresty/rds-json-nginx-module.git</a></p>
+</li>
+<li>
+<p>form-input-nginx-module <a href="https://github.com/nginx-modules/form-input-nginx-module.git">https://github.com/nginx-modules/form-input-nginx-module.git</a></p>
+</li>
+</ul>
+<p>还有几个nginx本身需要依赖的包，即使不使用ngx_postgres也是需要下载安装的</p>
+<ul>
+<li>
+<p>pcre: <a href="https://jaist.dl.sourceforge.net/project/pcre/pcre/8.45/pcre-8.45.tar.gz">https://jaist.dl.sourceforge.net/project/pcre/pcre/8.45/pcre-8.45.tar.gz</a></p>
+<p>在这个网站可以找到对应的压缩包 <a href="http://sourceforge.net/projects/pcre/files/pcre/">http://sourceforge.net/projects/pcre/files/pcre/</a></p>
+</li>
+<li>
+<p>zlib: <a href="https://jaist.dl.sourceforge.net/project/libpng/zlib/1.2.11/zlib-1.2.11.tar.gz">https://jaist.dl.sourceforge.net/project/libpng/zlib/1.2.11/zlib-1.2.11.tar.gz</a></p>
+<p>官网 <a href="https://www.zlib.net/">https://www.zlib.net/</a></p>
+<p><img src="https://i.loli.net/2021/07/16/zT3L16CWE8FmY9v.png" alt="zlib"></p>
+</li>
+<li>
+<p>openssl Github 地址: <a href="https://github.com/openssl/openssl.git">https://github.com/openssl/openssl.git</a></p>
+</li>
+</ul>
+<p>全部下载完成之后应该有以下文件夹</p>
+<p><img src="https://i.loli.net/2021/07/16/H9VpaqmzQldSgnR.png" alt="packages"></p>
+<p>然后进入nginx-1.20.1目录下，这个目录下有一个configure可执行文件，在命令行中输入以下命令</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">./configure</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> --prefix=/opt/nginx</span><span style="color:#005CC5;--shiki-dark:#F47067"> \\</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">--with-pcre=/home/ubuntu/packages/pcre-8.45 </span><span style="color:#005CC5;--shiki-dark:#F47067">\\</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> </span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">--with-zlib</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF">/home/ubuntu/packages/zlib-1.2.11</span><span style="color:#005CC5;--shiki-dark:#F47067"> \\</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> </span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">--with-openssl</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF">/home/ubuntu/packages/openssl</span><span style="color:#005CC5;--shiki-dark:#F47067"> \\</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> </span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">--add-module</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF">/home/ubuntu/packages/ngx_postgres</span><span style="color:#005CC5;--shiki-dark:#F47067"> \\</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">--add-module</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF">/home/ubuntu/packages/rds-json-nginx-module</span><span style="color:#005CC5;--shiki-dark:#F47067"> \\</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> </span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">--add-module</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF">/home/ubuntu/packages/ngx_devel_kit</span><span style="color:#005CC5;--shiki-dark:#F47067"> \\</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">--add-module</span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF">/home/ubuntu/packages/form-input-nginx-module</span></span></code></pre>
+<p><code>--prefix=/opt/nginx</code>代表我把nginx安装在这个目录下，下面几行是所添加的module和包，填上自己的文件路径就可以了。然后运行命令<code>make</code>，如果没有下载make的话使用<code>apt-get</code> 安装以下就好了。执行了<code>make</code>之后，出现了以下错误：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">/home/ubuntu/packages/ngx_postgres/src/ngx_postgres_module.c:1323:21:</span><span style="color:#032F62;--shiki-dark:#96D0FF"> error:</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ‘ngx_http_upstream_srv_conf_t’</span><span style="color:#032F62;--shiki-dark:#96D0FF"> {aka</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ‘struct</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ngx_http_upstream_srv_conf_s’}</span><span style="color:#032F62;--shiki-dark:#96D0FF"> has</span><span style="color:#032F62;--shiki-dark:#96D0FF"> no</span><span style="color:#032F62;--shiki-dark:#96D0FF"> member</span><span style="color:#032F62;--shiki-dark:#96D0FF"> named</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ‘default_port’</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50"> 1323</span><span style="color:#D73A49;--shiki-dark:#F47067"> |</span><span style="color:#D73A49;--shiki-dark:#F47067">         if</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#6F42C1;--shiki-dark:#F69D50">uscfp[i]-</span><span style="color:#24292E;--shiki-dark:#ADBAC7">></span><span style="color:#032F62;--shiki-dark:#96D0FF">default_port</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> &#x26;&#x26; </span><span style="color:#6F42C1;--shiki-dark:#F69D50">url-</span><span style="color:#24292E;--shiki-dark:#ADBAC7">></span><span style="color:#032F62;--shiki-dark:#96D0FF">default_port</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">      |</span><span style="color:#6F42C1;--shiki-dark:#F69D50">                     ^~</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50">/home/ubuntu/packages/ngx_postgres/src/ngx_postgres_module.c:1324:25:</span><span style="color:#032F62;--shiki-dark:#96D0FF"> error:</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ‘ngx_http_upstream_srv_conf_t’</span><span style="color:#032F62;--shiki-dark:#96D0FF"> {aka</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ‘struct</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ngx_http_upstream_srv_conf_s’}</span><span style="color:#032F62;--shiki-dark:#96D0FF"> has</span><span style="color:#032F62;--shiki-dark:#96D0FF"> no</span><span style="color:#032F62;--shiki-dark:#96D0FF"> member</span><span style="color:#032F62;--shiki-dark:#96D0FF"> named</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ‘default_port’</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#F69D50"> 1324</span><span style="color:#D73A49;--shiki-dark:#F47067"> |</span><span style="color:#24292E;--shiki-dark:#ADBAC7">             &#x26;&#x26; (</span><span style="color:#6F42C1;--shiki-dark:#F69D50">uscfp[i]-</span><span style="color:#24292E;--shiki-dark:#ADBAC7">></span><span style="color:#032F62;--shiki-dark:#96D0FF">default_port</span><span style="color:#032F62;--shiki-dark:#96D0FF"> !=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> url</span><span style="color:#24292E;--shiki-dark:#ADBAC7">-</span><span style="color:#D73A49;--shiki-dark:#F47067">></span><span style="color:#032F62;--shiki-dark:#96D0FF">default_port</span><span style="color:#24292E;--shiki-dark:#ADBAC7">))</span></span></code></pre>
+<p>到nginx的<code>src/http/ngx_http_upstream.h</code>文件找到<code>ngx_http_upstream_srv_conf_s</code>结构添加<code>in_port_t default_port;</code></p>
+<p><img src="https://i.loli.net/2021/07/16/OjwVoBn2Xzg7ypc.png" alt=""></p>
+<p>然后执行命令<code>make</code>，没有问题之后执行<code>make install</code>就可以成功安装了。</p>
+<p>安装成功，我们就可以在我们的安装路径下<code>/opt/nginx</code>找到对应的安装目录，nginx可执行文件就是/opt/nginx/sbin/nginx这个路径。</p>
+<p>使用以下命令启动nginx服务</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo /opt/nginx/sbin/nginx -c /opt/nginx/conf/nginx.conf</span></span></code></pre>
+<p>最后我们可以创建软链接，这样就可以不用自己手动配置了，只需要输入sudo nginx就可以启动了</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>sudo ln -s /opt/nginx/sbin/nginx /usr/bin/nginx</span></span></code></pre>
+<p>使用<code>sudo nginx</code>开始 nginx，<code>nginx -s stop</code>停止nginx。打开nginx之后，就可以在我们的服务器域名下看到如下的页面</p>
+<p><img src="https://i.loli.net/2021/07/16/ibrBwHGD3h9aIAO.png" alt=""></p>
+<h4 id="参考资料">参考资料</h4>
+<p>[1] 知乎，<em>nginx安装及其配置详细教程</em>，<a href="https://zhuanlan.zhihu.com/p/83890573">https://zhuanlan.zhihu.com/p/83890573</a></p>
+<p>[2] CSDN，<em>ubuntu 手动安装nginx</em>，<a href="https://blog.csdn.net/xiaoyou625/article/details/112006193">https://blog.csdn.net/xiaoyou625/article/details/112006193</a></p>
+<p>[3] HostAdvice, <em>How to Install PostgreSQL on an Ubuntu VPS Running Nginx</em>, <a href="https://hostadvice.com/how-to/how-to-install-postgresql-on-nginx-web-servers/">https://hostadvice.com/how-to/how-to-install-postgresql-on-nginx-web-servers/</a></p> </div> <!-- Prev / Next Navigation --> <nav class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"> <a href="/writing/java-java-string学习笔记" class="studio-card group rounded-2xl p-4 transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+← Older Post
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> JAVA String学习笔记 </div> </a> <a href="/writing/java-使用java通过nginx反向代理服务器操作postgresql数据库" class="studio-card group rounded-2xl p-4 text-right transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+Newer Post →
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> 使用Java通过Nginx反向代理服务器操作PostgreSQL数据库 </div> </a> </nav> <!-- Giscus Comments (Dark/Light synced) --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z18hnpy" prefix="r1" component-url="/_astro/GiscusComments.B4s524vO.js" component-export="default" renderer-url="/_astro/client.C5RI7xnT.js" props="{}" ssr client="visible" opts="{&quot;name&quot;:&quot;GiscusComments&quot;,&quot;value&quot;:true}"></astro-island> </div> <!-- Sticky Desktop Table of Contents -->  </div> </article>  </main> <footer lang="en" class="relative z-10 mt-20 border-t border-[var(--border)] bg-[var(--bg)]/70 backdrop-blur-sm"> <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 sm:flex-row sm:items-center sm:justify-between"> <p class="text-xs text-[var(--fg-subtle)]">
+© 2026 Shenghao Zhang </p> <div class="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[var(--fg-subtle)]">  <span>
+Visitors  <span id="busuanzi_value_site_uv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span> <span>
+Views  <span id="busuanzi_value_site_pv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span>  <a href="/writing" class="transition hover:text-[var(--fg-muted)]">
+Notes
+</a> <span>·</span> <a href="/rss.xml" class="transition hover:text-[var(--fg-muted)]">RSS</a> </div> </div> </footer> <script>
+        (function () {
+          const bar = document.getElementById('reading-progress-bar');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script> <!-- Global helper to add copy button to code blocks --> <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.prose-studio pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.lang = 'en';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)] opacity-0 transition hover:text-[var(--fg)] group-hover:opacity-100';
+          btn.textContent = 'Copy';
+          pre.classList.add('group');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch (_) {}
+          });
+          pre.appendChild(btn);
+        });
+      });
+    </script> </body> </html>

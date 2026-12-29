@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft bodies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Soft jelly bodies in an arena. Drag one to pull it."></canvas>
+<div id="message" role="status"><p>Loading …</p><button hidden>Start again</button></div>
+<aside id="panel" hidden>
+  <div class="row">
+    <button id="title" aria-expanded="false" aria-controls="options">Soft bodies</button>
+    <button id="pause" title="space">Pause</button>
+    <button id="reset" title="R">Reset</button>
+    <button id="camera" title="C">Camera</button>
+  </div>
+  <div id="options" hidden>
+    <p id="times"></p>
+    <p id="counts"></p>
+    <div class="row">
+      <select id="scene" aria-label="scene"></select><label for="scene">scene</label>
+      <button id="step" title="N; hold: slow motion">Step</button>
+      <button id="smaller" aria-label="smaller text">A-</button>
+      <button id="larger" aria-label="larger text">A+</button>
+    </div>
+    <div id="solver"></div>
+    <details open><summary>Image</summary><div id="image"></div></details>
+    <details><summary>Keys</summary><dl id="keys"></dl></details>
+  </div>
+</aside>
+</body>
+</html>

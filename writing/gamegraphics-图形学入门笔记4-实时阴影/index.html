@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Shadow Map的思想非常简单，就是通过两个Pass将阴影渲染出来。在第一个Pass中，从光源的视角去渲染场景，记录片元的深度，得到一张深度图。然后进行第二个Pass，从摄像机的视角去渲染场景，对于渲染的每一个片元，将其坐标转化为以光源为参照的坐标，可以得到当前的深度，将这个…"><meta name="generator" content="Astro v5.18.2"><title>图形学入门笔记4: 实时阴影 — Shenghao Zhang</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Shenghao Zhang RSS" href="/rss.xml"><!-- Fonts: Inter + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme FOUC before first paint --><script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><script defer src="https://events.vercount.one/js"></script><link rel="stylesheet" href="/_astro/index.iH1omVNy.css"></head> <body class="relative flex min-h-screen flex-col antialiased selection:bg-sky-500/20">  <div id="reading-progress-bar" class="fixed top-0 left-0 z-[70] h-[2.5px] w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-[width] duration-75" aria-hidden="true"></div> <header lang="en" class="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl"> <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main Navigation"> <!-- Brand --> <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--fg)]"> <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-tech text-[11px] font-semibold text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+SZ
+</span>
+Shenghao Zhang
+</a> <!-- Center Links --> <div class="hidden items-center gap-1 md:flex"> <a href="/" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> <!-- Right Controls --> <div class="flex items-center gap-1.5"> <button id="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer"> <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2"></path> <path d="M12 20v2"></path> <path d="m4.93 4.93 1.41 1.41"></path> <path d="m17.66 17.66 1.41 1.41"></path> <path d="M2 12h2"></path> <path d="M20 12h2"></path> <path d="m6.34 17.66-1.41 1.41"></path> <path d="m19.07 4.93-1.41 1.41"></path> </svg> <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] md:hidden cursor-pointer"> <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="4" x2="20" y1="7" y2="7"></line> <line x1="4" x2="20" y1="12" y2="12"></line> <line x1="4" x2="20" y1="17" y2="17"></line> </svg> </button> </div> </nav> <div id="mobile-menu-panel" class="mx-auto hidden max-w-4xl flex-col gap-1 border-t border-[var(--border)] px-4 py-2 md:hidden"> <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> </header> <script>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobilePanel = document.getElementById('mobile-menu-panel');
+
+    themeBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+    });
+
+    mobileBtn?.addEventListener('click', () => {
+      mobilePanel?.classList.toggle('hidden');
+      mobilePanel?.classList.toggle('flex');
+    });
+  })();
+</script> <main class="relative z-10 flex-1">  <article class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"> <!-- Breadcrumb --> <div lang="en" class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--fg-subtle)]"> <a href="/writing" class="transition hover:text-[var(--accent)]">
+← All posts
+</a> <span>/</span> <span class="text-[var(--accent)]">GameGraphics</span> </div> <!-- Article Header --> <header class="mb-10 border-b border-[var(--border)] pb-8"> <h1 data-pagefind-body class="max-w-4xl text-2xl font-semibold leading-tight tracking-tight text-[var(--fg)] sm:text-4xl"> 图形学入门笔记4: 实时阴影 </h1> <!-- Inline Natural Article Metadata --> <div lang="en" class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-xs text-[var(--fg-muted)]"> <span>2023-06-04</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 2,733 words
+</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 8 min read
+</span>  <span class="text-[var(--fg-subtle)]">·</span> <span> <span id="busuanzi_value_page_pv" class="text-[var(--fg)]">--</span> 
+views
+</span>  </div> <!-- Tags --> <div class="mt-4 flex flex-wrap gap-1.5"> <span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#图形学 </span><span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#Cpp </span> </div> </header> <!-- Main 2-Column Reading Layout (Content + Sticky TOC) --> <div class="grid grid-cols-1 gap-10 lg:grid-cols-12"> <div class="min-w-0 lg:col-span-9"> <div data-pagefind-body class="prose prose-studio max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline"> <h3 id="shadow-map">Shadow Map</h3>
+<p>Shadow Map的思想非常简单，就是通过两个Pass将阴影渲染出来。在第一个Pass中，从光源的视角去渲染场景，记录片元的深度，得到一张深度图。然后进行第二个Pass，从摄像机的视角去渲染场景，对于渲染的每一个片元，将其坐标转化为以光源为参照的坐标，可以得到当前的深度，将这个深度值和存储在深度图中的深度值进行比较，如果说当前深度大于深度图中的深度，说明这个位置的光源被物体遮挡了，是一个阴影。</p>
+<p>但是，Shadow Map会造成摩尔纹的问题，如下图所示。这是由于采样率不足，多个不同位置但临近的片元有可能映射到同一个ShadowMap的像素上，如第二张图所示，这就会导致有些像素会被误认为是阴影（产生了错误的自遮挡）。为了解决这个问题我们可以增加一个非常小的bias，就好像让地面稍微悬空一点，让那些自遮挡的部分不被误判为阴影，这样子就可以解决摩尔纹的问题了。但同时，这样子做又会引出新的问题，就是物体看起来像是和地面悬空了一样。实际上有很多不同设置bias大小的办法。</p>
+<p><img src="https://s2.loli.net/2023/07/16/lm5TDGQndikEFe8.png" alt="img"></p>
+<p><img src="https://s2.loli.net/2023/07/16/oa3bpAV8tGkEcdZ.png" alt="img">
+比较简单的一种自适应bias方法是通过法线和入射光的夹角来确定。当入射光非常倾斜的时候，我们需要的bias是比较大的，反之会比较小。所以我们可以通过设定一个bias的最大值和最小值，然后通过法线和入射光的夹角使bias取一个合适的值。</p>
+<p><img src="https://s2.loli.net/2023/07/16/aE9FG1uUdBkwXme.png" alt="img"></p>
+<p>更具体的，还可以采用更加细致的数学计算，可以参考<a href="https://zhuanlan.zhihu.com/p/370951892">自适应Shadow Bias算法 - 知乎</a>中给出的公式。注意以上两种方法中，要考虑法线方向和光线方向在不同侧，会有负值，所以需要加一个abs（比如说小女孩的背面）。</p>
+<h3 id="pcf">PCF</h3>
+<p>PCF全称是Percentage Closer Filtering，是为了解决锯齿问题的一种最简单的处理方法。顾名思义，这种方法是采用了filtering的方法，当计算某个像素是否被遮挡时，首先先采样以该像素为中心周围一些点的遮挡情况，最后的Visibility值为被遮挡的采样点的比率。也就是说，对于每一个shading point，我们都要在shadow map上这个点周围一个范围内采样深度，并且判断和渲染视角深度的关系</p>
+<p>Note</p>
+<p>注意这里的filtering操作是在计算可见度的时候进行的操作，并非是直接在深度图上进行的操作（直接在深度图上进行卷积最终计算的结果还是硬阴影，没有意义）。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> PCF</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(sampler2D </span><span style="color:#E36209;--shiki-dark:#F69D50">shadowMap</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, vec4 </span><span style="color:#E36209;--shiki-dark:#F69D50">coords</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#E36209;--shiki-dark:#F69D50"> biasC</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#E36209;--shiki-dark:#F69D50"> filterRadiusUV</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  //uniformDiskSamples(coords.xy);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">  poissonDiskSamples</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(coords.xy);</span><span style="color:#6A737D;--shiki-dark:#768390"> //使用xy坐标作为随机种子生成</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> visibility </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0.0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  for</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> NUM_SAMPLES; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    vec2 offset </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#E36209;--shiki-dark:#F69D50"> poissonDisk</span><span style="color:#24292E;--shiki-dark:#ADBAC7">[i] </span><span style="color:#D73A49;--shiki-dark:#F47067">*</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> filterRadiusUV;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> shadowDepth </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> useShadowMap</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(shadowMap, coords </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> vec4</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(offset, </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0.</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0.</span><span style="color:#24292E;--shiki-dark:#ADBAC7">), biasC, filterRadiusUV);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(coords.z </span><span style="color:#D73A49;--shiki-dark:#F47067">></span><span style="color:#24292E;--shiki-dark:#ADBAC7"> shadowDepth </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> EPS){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">      visibility</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  return</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 1.0</span><span style="color:#D73A49;--shiki-dark:#F47067"> -</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> visibility </span><span style="color:#D73A49;--shiki-dark:#F47067">/</span><span style="color:#D73A49;--shiki-dark:#F47067"> float</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(NUM_SAMPLES);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<h3 id="pcss">PCSS</h3>
+<p>在PCF中，filtering的范围大小是预先确定的，然而在实际情况中，距离更近的阴影更影，远处则更远，如下图
+<img src="https://i.sstatic.net/75AbS.jpg" alt="img"></p>
+<p>在PCF的基础上，PCSS会根据阴影距离物体的远近调整filtering的大小。PCSS分为三个步骤：</p>
+<ol>
+<li>Blocker Search，在某个特定范围内得出平均遮挡物的深度；</li>
+<li>估计半影 (Penumbra)区域的大小，根据相似三角形得出；</li>
+<li>使用计算得到的半影大小作为FilterRadius进行PCF</li>
+</ol>
+<p><img src="https://s2.loli.net/2023/07/15/eFwgaTP76LSBcvu.png" alt="img"></p>
+<p>那么在第一步中，在哪一块区域中计算那遮挡物的平均深度呢？这块区域取决于光源的大小和阴影接收平面距离光源的距离。同样类似的，根据相似三角形，在shadow map上可以得到对应的区域，如下图所示</p>
+<p><img src="https://s2.loli.net/2024/12/30/iYXOmlW24Q7tvS9.png" alt="image.png"></p>
+<p>对应的代码实现</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> findBlocker</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(sampler2D </span><span style="color:#E36209;--shiki-dark:#F69D50">shadowMap</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, vec2 </span><span style="color:#E36209;--shiki-dark:#F69D50">uv</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#E36209;--shiki-dark:#F69D50"> zReceiver</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> blockerNum </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> blockDepth </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0.</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> posZFromLight </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> vPositionFromLight.z;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  // blocker search的大小</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  // NEAR_PLANE是近平面，即shadow map所在的平面</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> searchRadius </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> LIGHT_SIZE_UV </span><span style="color:#D73A49;--shiki-dark:#F47067">*</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (posZFromLight </span><span style="color:#D73A49;--shiki-dark:#F47067">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> NEAR_PLANE) </span><span style="color:#D73A49;--shiki-dark:#F47067">/</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> posZFromLight;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">  poissonDiskSamples</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(uv);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  for</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> NUM_SAMPLES; i</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> shadowDepth </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> unpack</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">texture2D</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(shadowMap, uv </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#E36209;--shiki-dark:#F69D50"> poissonDisk</span><span style="color:#24292E;--shiki-dark:#ADBAC7">[i] </span><span style="color:#D73A49;--shiki-dark:#F47067">*</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> searchRadius));</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(zReceiver </span><span style="color:#D73A49;--shiki-dark:#F47067">></span><span style="color:#24292E;--shiki-dark:#ADBAC7"> shadowDepth){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">      blockerNum</span><span style="color:#D73A49;--shiki-dark:#F47067">++</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">      blockDepth </span><span style="color:#D73A49;--shiki-dark:#F47067">+=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> shadowDepth;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  if</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(blockerNum </span><span style="color:#D73A49;--shiki-dark:#F47067">==</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    return</span><span style="color:#D73A49;--shiki-dark:#F47067"> -</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1.</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  else</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    return</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> blockDepth </span><span style="color:#D73A49;--shiki-dark:#F47067">/</span><span style="color:#D73A49;--shiki-dark:#F47067"> float</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(blockerNum);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> PCSS</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(sampler2D </span><span style="color:#E36209;--shiki-dark:#F69D50">shadowMap</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, vec4 </span><span style="color:#E36209;--shiki-dark:#F69D50">coords</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#E36209;--shiki-dark:#F69D50"> biasC</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> zReceiver </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> coords.z;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  // STEP 1: avgblocker depth</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> avgBlockerDepth </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> findBlocker</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(shadowMap, coords.xy, zReceiver);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  if</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(avgBlockerDepth </span><span style="color:#D73A49;--shiki-dark:#F47067">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F47067"> -</span><span style="color:#24292E;--shiki-dark:#ADBAC7">EPS)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    return</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 1.0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  // STEP 2: penumbra size</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> penumbra </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (zReceiver </span><span style="color:#D73A49;--shiki-dark:#F47067">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> avgBlockerDepth) </span><span style="color:#D73A49;--shiki-dark:#F47067">*</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> LIGHT_SIZE_UV </span><span style="color:#D73A49;--shiki-dark:#F47067">/</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> avgBlockerDepth;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> filterRadiusUV </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> penumbra;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  // STEP 3: filtering</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  return</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> PCF</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(shadowMap, coords, biasC, filterRadiusUV);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<h3 id="variance-soft-shadow-mapping-vssm">Variance Soft Shadow Mapping (VSSM)</h3>
+<p>VSSM在PCF和PCSS的基础上通过统计学方法进行了改进。</p>
+<h4 id="step-3">Step 3</h4>
+<p>在PCSS中第三步即PCF中，我们需要对任意一个shading point通过卷积计算其visibility。这一步通常比较耗时。我们可以将其转化为一个概率， 其中可以代表shadowmap的采样值，可以表示shading point的深度。我们可以将深度的概率分布粗略的估计为一个Gaussian distribution，更进一步的，我们甚至可以直接采用Chebyshev不等式进行估计</p>
+<p>接下来的问题就是如何计算均值和方差，对于方差我们可以利用公式，这样就只需要知道均值以及平方的均值就可以计算方差</p>
+<h4 id="step-1">Step 1</h4>
+<p>在PCSS第一步Blocker search中，我们也需要对shadow map进行采样来计算遮挡物的平均深度，同样也是非常耗时的步骤。这里同样可以用概率进行估计以提高效率。首先定义以下相关变量</p>
+<ul>
+<li>
+<p>遮挡物 ()的平均深度</p>
+</li>
+<li>
+<p>非遮挡物 ()的平均深度</p>
+</li>
+<li>
+<p>总样本数量</p>
+</li>
+<li>
+<p>遮挡物的样本数量</p>
+</li>
+<li>
+<p>非遮挡物的样本数量</p>
+</li>
+<li></li>
+</ul>
+<p>区域平均深度</p>
+<p>因此我们有以下公式</p>
+<p>使用概率作以下估计和假设</p>
+<ul>
+<li></li>
+<li></li>
+<li>
+<p>然后就可以用Chebyshev不等式解决。另外这里使用的假设直接假定非遮挡物都和shading point在同一平面上，可以理解为因为绝大部分阴影接收者都是一个平面，所以这样的假设也具有一定的合理性。</p>
+</li>
+</ul>
+<p>到此为止，用统计学方法，我们可以解决PCSS中两步采样较为耗时的问题。</p>
+<h4 id="mipmap-and-summed-area-variance-shadow-maps">MIPMAP and Summed-Area Variance Shadow Maps</h4>
+<p>在具体实现算法的时候，我们需要计算shadow map中一块区域的方差和均值，可以通过Mipmap或者SAT(Summed Area Table)实现。</p>
+<ul>
+<li>Mipmap可以快速的对Texture进行范围查询，在查询某块方形范围时，需要根据方形大小选择对应的Level，根据方形中心位置选择周围四个像素进行插值，以及上下Level之间作三线性插值(Trillinear interpolation)。由于多次插值，所以得到的结果是不准确的。另外，Mipmap不适合做非方形区域的范围查询。</li>
+</ul>
+<p><img src="https://s2.loli.net/2024/12/30/LenHG8ImYyxZDok.png" alt="image.png"></p>
+<ul>
+<li>SAT使用了类似前缀和的思想，维护一个table，每个位置上存储从原点到当前位置的矩形区域的和，如下图所示，可以很方便的得到某一块区域的范围之和。预计算和存储所需要的额外复杂度都是(逐行逐列累加)，可以采用并行计算进行加速。SAT得到的结果对比Mipmap是准确的，但缺点就是预处理比较耗时。</li>
+</ul>
+<p><img src="https://s2.loli.net/2024/12/09/ZHKiDFk2qsy1VxA.png" alt="image.png"></p>
+<h4 id="问题">问题</h4>
+<p>由于VSSM中使用了大量的假设，在这些估计不准确的时候，会造成渲染的结果存在明显的artifact。比如由于我们假设了在filtering的范围内的深度是一个正态分布，但如果在并不是的情况下，就会造成估计的结果不准确。通常有两种情况，过大或者过小。过小会导致画面偏黑，而过大会导致漏光的现象，比如下面一个例子</p>
+<p><img src="https://s2.loli.net/2024/12/31/YxyJIZXDBzg8Uoi.png" alt="image.png"></p>
+<p>假设右图中三块板从上到下A、B、C的深度分别为a、b、c，那么在Filter region中我们计算得到深度的均值和方差</p>
+<p>因此，根据Chebyshev不等式，B板的Visibility就是</p>
+<p>C板的Visibility是</p>
+<p>可以看出当很小时，也就是多个遮挡物体之间的深度变化很大的时候，本来应该很小的Visibility在上面的例子中会接近0.5，就会造成漏光问题。</p>
+<p>除了这个问题以外，另一个假设，也就是假设未造成遮挡的物体和阴影接收平面处于同一个平面上，在一些并不符合的情况下就会造成漏光的问题，如下图。</p>
+<p><img src="https://s2.loli.net/2024/12/31/qWf3zmNd5kHQxiV.png" alt="image.png"></p>
+<h3 id="moment-shadow-map">Moment Shadow Map</h3>
+<p>为了解决VSSM中存在的问题，Moment Shadow map使用了更高阶的矩(Moment)去拟合一个分布的CDF。Moment shadow mapping使用矩的最简单的形式
+VSSM在本质上就是使用了两阶的Moment,</p>
+<p><img src="https://s2.loli.net/2024/12/31/mERcCMS71IoKL6V.png" alt="image.png"></p>
+<p>从图中可以看到，通常情况下四阶moment已经可以很好的拟合一个CDF了。但是虽然 Moment Shadow Mapping 效果相当不错，很好的解决了 VSSM 绝大部分缺陷，但是它仍需要相当的额外空间开销和重建矩的额外性能开销。</p>
+<p><img src="https://s2.loli.net/2024/12/31/FsWZ8ErpS5dAeio.png" alt="image.png"></p>
+<h3 id="distance-field-soft-shadow">Distance Field Soft Shadow</h3>
+<p>Distance Field Shadow Map采用了Signed Distance Function (SDF)进行阴影的计算。使用SDF可以有效解决Shadow map存在的诸多问题，比如摩尔纹，peter panning，锯齿等等问题。</p>
+<p>SDF用一个Volume Texture存储每个点到最近的mesh表面的距离，如果在mesh外则为正，在mesh内部则为负。</p>
+<p>SDF的性质可以用于进行ray tracing。从起点出发，每一次trace步进当前点查询到的最近距离，这样子可以确保每一次步进都不会穿过物体。下图展示了从起点不断trace光线直到找到了光线和树的交点的过程。</p>
+<p><img src="https://s2.loli.net/2024/12/31/WVRJ76l3rdBKYcX.png" alt="image.png"></p>
+<p>使用这个性质，可以通过ray marching的方式可以大致估算出visibility。如下图所示，假设有一个面光源，从shading point出发，trace一根光线，使用SDF可以计算出这根光线在多大角度的范围内没有被遮挡，越小的角度代表越小的visibility。具体做法是，从起点出发，按照上面的办法不断的trace光线，在这个过程中计算角度，也就是</p>
+<p><img src="https://s2.loli.net/2024/12/31/hYkRr5JtuGAvyUi.png" alt="image.png"></p>
+<p>但在实际情况下，由于计算比较耗时，可以粗略的通过简单的线性关系表示遮挡程度，而并非严格的计算未遮挡角度和光源最大角度的比值</p>
+<p>其中用来控制阴影的软硬程度，如下图所示
+<img src="https://s2.loli.net/2024/12/31/Kwvc1HPAW6q7o4E.png" alt="image.png"></p>
+<p>shader代码实现如下，来源<a href="https://iquilezles.org/articles/rmshadows/">Inigo Quilez :: computer graphics, mathematics, shaders, fractals, demoscene and more</a></p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="hlsl"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> softshadow</span><span style="color:#24292E;--shiki-dark:#ADBAC7">( </span><span style="color:#D73A49;--shiki-dark:#F47067">in</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> vec3 ro, </span><span style="color:#D73A49;--shiki-dark:#F47067">in</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> vec3 rd, </span><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> mint, </span><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> maxt, </span><span style="color:#D73A49;--shiki-dark:#F47067">float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> k )</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> res = </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1.0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> t = mint;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    for</span><span style="color:#24292E;--shiki-dark:#ADBAC7">( </span><span style="color:#D73A49;--shiki-dark:#F47067">int</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> i=</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; i&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">256</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> &#x26;&#x26; t&#x3C;maxt; i++ )</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        float</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> h = </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">map</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(ro + rd*t);</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">        if</span><span style="color:#24292E;--shiki-dark:#ADBAC7">( h&#x3C;</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0.001</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> )</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            return</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 0.0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        res = </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">min</span><span style="color:#24292E;--shiki-dark:#ADBAC7">( res, k*h/t );</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">        t += h;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    return</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> res;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<h3 id="参考资料">参考资料</h3>
+<ol>
+<li><a href="https://zhuanlan.zhihu.com/p/595039591">GAMES202-作业1：实时阴影 - 知乎</a></li>
+<li><a href="https://blog.csdn.net/qq_36242312/article/details/117562881">GAMES 202 - 作业 1: 实时阴影_games202 作业1_CCCCCCros____的博客-CSDN博客</a></li>
+<li><a href="https://zhuanlan.zhihu.com/p/370951892">自适应Shadow Bias算法 - 知乎</a></li>
+<li><a href="https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-8-summed-area-variance-shadow-maps">Chapter 8. Summed-Area Variance Shadow Maps | NVIDIA Developer</a></li>
+<li><a href="https://www.cnblogs.com/KillerAery/p/15201310.html">实时阴影技术（1）Shadow Mapping - KillerAery - 博客园</a></li>
+<li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/mesh-distance-fields-in-unreal-engine">Mesh Distance Fields in Unreal Engine | Unreal Engine 5.5 Documentation | Epic Developer Community</a></li>
+</ol> </div> <!-- Prev / Next Navigation --> <nav class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"> <a href="/writing/cpp-c反射机制-动态反射" class="studio-card group rounded-2xl p-4 transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+← Older Post
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> C++反射机制详解（一） 动态反射 </div> </a> <a href="/writing/gamegraphics-ue5插件commonui使用及原理剖析-input" class="studio-card group rounded-2xl p-4 text-right transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+Newer Post →
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> UE5插件CommonUI使用及原理剖析(Input) </div> </a> </nav> <!-- Giscus Comments (Dark/Light synced) --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z18hnpy" prefix="r1" component-url="/_astro/GiscusComments.B4s524vO.js" component-export="default" renderer-url="/_astro/client.C5RI7xnT.js" props="{}" ssr client="visible" opts="{&quot;name&quot;:&quot;GiscusComments&quot;,&quot;value&quot;:true}"></astro-island> </div> <!-- Sticky Desktop Table of Contents --> <aside class="hidden lg:col-span-3 lg:block"> <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-4 backdrop-blur-sm"> <div lang="en" class="mb-3 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-subtle)]">
+On This Page
+</div> <ul class="space-y-1.5 text-xs"> <li class="pl-5"> <a href="#shadow-map" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> Shadow Map </a> </li><li class="pl-5"> <a href="#pcf" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> PCF </a> </li><li class="pl-5"> <a href="#pcss" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> PCSS </a> </li><li class="pl-5"> <a href="#variance-soft-shadow-mapping-vssm" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> Variance Soft Shadow Mapping (VSSM) </a> </li><li class="pl-5"> <a href="#moment-shadow-map" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> Moment Shadow Map </a> </li><li class="pl-5"> <a href="#distance-field-soft-shadow" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> Distance Field Soft Shadow </a> </li><li class="pl-5"> <a href="#参考资料" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 参考资料 </a> </li> </ul> </div> </aside> </div> </article>  </main> <footer lang="en" class="relative z-10 mt-20 border-t border-[var(--border)] bg-[var(--bg)]/70 backdrop-blur-sm"> <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 sm:flex-row sm:items-center sm:justify-between"> <p class="text-xs text-[var(--fg-subtle)]">
+© 2026 Shenghao Zhang </p> <div class="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[var(--fg-subtle)]">  <span>
+Visitors  <span id="busuanzi_value_site_uv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span> <span>
+Views  <span id="busuanzi_value_site_pv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span>  <a href="/writing" class="transition hover:text-[var(--fg-muted)]">
+Notes
+</a> <span>·</span> <a href="/rss.xml" class="transition hover:text-[var(--fg-muted)]">RSS</a> </div> </div> </footer> <script>
+        (function () {
+          const bar = document.getElementById('reading-progress-bar');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script> <!-- Global helper to add copy button to code blocks --> <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.prose-studio pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.lang = 'en';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)] opacity-0 transition hover:text-[var(--fg)] group-hover:opacity-100';
+          btn.textContent = 'Copy';
+          pre.classList.add('group');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch (_) {}
+          });
+          pre.appendChild(btn);
+        });
+      });
+    </script> </body> </html>

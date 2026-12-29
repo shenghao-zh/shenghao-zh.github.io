@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="zh-CN" class="dark"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="原来折腾了很久的Yilia主题，然而搞了半天终于还是来到了NexT的怀抱，NexT提供的功能相比于Yilia确实多了不少，这篇就作为一个记录，稍微记载下NexT中的一些配置吧。 --- 2022.9.10 更新 以后打算就在这里记录一下对博客的更新情况 - [ ] 英文版网页，英…"><meta name="generator" content="Astro v5.18.2"><title>NexT主题配置记录 — Shenghao Zhang</title><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/rss+xml" title="Shenghao Zhang RSS" href="/rss.xml"><!-- Fonts: Inter + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme FOUC before first paint --><script>
+      (function () {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><script defer src="https://events.vercount.one/js"></script><link rel="stylesheet" href="/_astro/index.iH1omVNy.css"></head> <body class="relative flex min-h-screen flex-col antialiased selection:bg-sky-500/20">  <div id="reading-progress-bar" class="fixed top-0 left-0 z-[70] h-[2.5px] w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 transition-[width] duration-75" aria-hidden="true"></div> <header lang="en" class="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl"> <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main Navigation"> <!-- Brand --> <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--fg)]"> <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] font-mono-tech text-[11px] font-semibold text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+SZ
+</span>
+Shenghao Zhang
+</a> <!-- Center Links --> <div class="hidden items-center gap-1 md:flex"> <a href="/" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> <!-- Right Controls --> <div class="flex items-center gap-1.5"> <button id="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer"> <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2"></path> <path d="M12 20v2"></path> <path d="m4.93 4.93 1.41 1.41"></path> <path d="m17.66 17.66 1.41 1.41"></path> <path d="M2 12h2"></path> <path d="M20 12h2"></path> <path d="m6.34 17.66-1.41 1.41"></path> <path d="m19.07 4.93-1.41 1.41"></path> </svg> <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 text-[var(--fg-muted)] md:hidden cursor-pointer"> <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="4" x2="20" y1="7" y2="7"></line> <line x1="4" x2="20" y1="12" y2="12"></line> <line x1="4" x2="20" y1="17" y2="17"></line> </svg> </button> </div> </nav> <div id="mobile-menu-panel" class="mx-auto hidden max-w-4xl flex-col gap-1 border-t border-[var(--border)] px-4 py-2 md:hidden"> <a href="/" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> About </a><a href="/research" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Publications </a><a href="/projects" class="rounded-lg px-3 py-2 text-sm font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"> Projects </a> </div> </header> <script>
+  (function () {
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobilePanel = document.getElementById('mobile-menu-panel');
+
+    themeBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: next }));
+    });
+
+    mobileBtn?.addEventListener('click', () => {
+      mobilePanel?.classList.toggle('hidden');
+      mobilePanel?.classList.toggle('flex');
+    });
+  })();
+</script> <main class="relative z-10 flex-1">  <article class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"> <!-- Breadcrumb --> <div lang="en" class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--fg-subtle)]"> <a href="/writing" class="transition hover:text-[var(--accent)]">
+← All posts
+</a> <span>/</span> <span class="text-[var(--accent)]">Other</span> </div> <!-- Article Header --> <header class="mb-10 border-b border-[var(--border)] pb-8"> <h1 data-pagefind-body class="max-w-4xl text-2xl font-semibold leading-tight tracking-tight text-[var(--fg)] sm:text-4xl"> NexT主题配置记录 </h1> <!-- Inline Natural Article Metadata --> <div lang="en" class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-tech text-xs text-[var(--fg-muted)]"> <span>2021-07-18</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 2,075 words
+</span> <span class="text-[var(--fg-subtle)]">·</span> <span> 7 min read
+</span>  <span class="text-[var(--fg-subtle)]">·</span> <span> <span id="busuanzi_value_page_pv" class="text-[var(--fg)]">--</span> 
+views
+</span>  </div> <!-- Tags --> <div class="mt-4 flex flex-wrap gap-1.5"> <span class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--fg-muted)]">
+#Hexo </span> </div> </header> <!-- Main 2-Column Reading Layout (Content + Sticky TOC) --> <div class="grid grid-cols-1 gap-10 lg:grid-cols-12"> <div class="min-w-0 lg:col-span-9"> <div data-pagefind-body class="prose prose-studio max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline"> <p>原来折腾了很久的Yilia主题，然而搞了半天终于还是来到了NexT的怀抱，NexT提供的功能相比于Yilia确实多了不少，这篇就作为一个记录，稍微记载下NexT中的一些配置吧。</p>
+<hr>
+<p>2022.9.10 更新
+以后打算就在这里记录一下对博客的更新情况</p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 英文版网页，英文行距字体等等</li>
+<li>2024.9.18 更新作品集页面(AI真好用)</li>
+<li>2024.2.15 修改默认字体</li>
+<li>2023.12.24 添加twentytwenty图片对比插件，但是仍有很多问题有待解决</li>
+<li>2022.12.5 添加hexo-auto-category，自动根据文件夹目录设置categories</li>
+<li>2022.9.11 中英文切换功能，中英文板块分离;</li>
+<li>2022.9.10 增加Portfolio页面; 添加DarkMode以及切换功能;</li>
+<li>2021.7.18 切换主题为Next主题并进行配置;</li>
+</ul>
+<h2 id="修改默认字体">修改默认字体</h2>
+<p>Next的配置项中可以直接对字体进行更改，相关配置如下</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># ---------------------------------------------------------------</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Font Settings</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># ---------------------------------------------------------------</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Find fonts on Google Fonts (https://fonts.google.com)</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># All fonts set here will have the following styles:</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">#   light | light italic | normal | normal italic | bold | bold italic</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Be aware that setting too much fonts will cause site running slowly</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># ---------------------------------------------------------------</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Web Safe fonts are recommended for `global` (and `title`):</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># Arial | Tahoma | Helvetica | Times New Roman | Courier New | Verdana | Georgia | Palatino | Garamond | Comic Sans MS | Trebuchet MS</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># ---------------------------------------------------------------</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">font</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  enable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">enable</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # Uri of fonts host, e.g. https://fonts.googleapis.com (Default).</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  host</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # Font options:</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # `external: true` will load this font family from `host` above.</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # `family: Times New Roman`. Without any quotes.</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # `size: x.x`. Use `em` as unit. Default: 1 (16px)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # Global font settings used for all elements inside &#x3C;body>.</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  global</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    external</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    family</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">Inter</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    size</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # Font settings for site title (.site-title).</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  title</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    external</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    family</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">Noto Serif SC</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    size</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # Font settings for headlines (&#x3C;h1> to &#x3C;h6>).</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  headings</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    external</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    family</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">Noto Serif SC</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    size</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # Font settings for posts (.post-body).</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  posts</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    external</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    family</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">Noto Serif SC</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">  # Font settings for &#x3C;code> and code blocks.</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  codes</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    external</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    family</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">Fira Code</span></span></code></pre>
+<p>现在直接统一调成了中文字体，但实际上还是有点想要中英文字体进行一下区分，参考<a href="https://bambrow.com/20200718-hexo-next-font-settings/">Hexo NexT 主题的字体更换</a>，但是最后没有成功不知道为什么。</p>
+<h2 id="hexo图片对比插件">Hexo图片对比插件</h2>
+<p>作为一个图形学选手，渲染的结果经常需要进行对比。jQuery的twentytwenty插件能够方便的提供双图以至四图的对比，所以我就试图寻找一个插件实现这个功能。<a href="https://github.com/tea3/hexo-tag-twentytwenty">hexo-tag-twentytwenty</a>刚好可以。但是这个插件还有一些问题，按照github上的描述从cdn中加载twentytwenty.js是可行的，但是似乎这个版本并不是很好，在cdn上也并没有找到一个更好的其他的版本。这个版本的问题在于，一无法居中对齐，二无法设置<code>alt</code>参数。我在本地有一个我期望的twentytwenty版本，但是尝试各种方法之后，发现都很难通过本地路径嵌入到静态网页当中去，感觉肯定是有办法的，但是确实不是很熟悉。以后如果有空再尝试尝试吧。此外，这个插件太老了，而且现在的next没有了jquery，所以在他的基础上进行一些更改。代码如下</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="javascript"><code><span class="line"><span style="color:#032F62;--shiki-dark:#96D0FF">'use strict'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">hexo.extend.filter.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">register</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">'theme_inject'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#D73A49;--shiki-dark:#F47067">function</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> (</span><span style="color:#E36209;--shiki-dark:#F69D50">injects</span><span style="color:#24292E;--shiki-dark:#ADBAC7">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  injects.postBodyEnd.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">raw</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">'jquery'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#032F62;--shiki-dark:#96D0FF">'&#x3C;script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.0/jquery.min.js">&#x3C;/script>'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, {}, { cache: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  injects.postBodyEnd.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">raw</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">'jquerymove'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#032F62;--shiki-dark:#96D0FF">'&#x3C;script src="https://cdnjs.cloudflare.com/ajax/libs/mhayes-twentytwenty/1.0.0/js/jquery.event.move.min.js">&#x3C;/script>'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, {}, { cache: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  injects.postBodyEnd.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">raw</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">'twtwscript'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#032F62;--shiki-dark:#96D0FF">'&#x3C;script src="https://cdnjs.cloudflare.com/ajax/libs/mhayes-twentytwenty/1.0.0/js/jquery.twentytwenty.min.js">&#x3C;/script>'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, {}, { cache: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  injects.postBodyEnd.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">raw</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">'twtwcss'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#032F62;--shiki-dark:#96D0FF">'&#x3C;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mhayes-twentytwenty/1.0.0/css/twentytwenty.min.css"/>'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, {}, { cache: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  injects.postBodyEnd.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">file</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">'twtwscripts'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#032F62;--shiki-dark:#96D0FF">'js/twtw.swig'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, {}, { cache: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> });</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">hexo.extend.tag.</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">register</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">'twtw'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#D73A49;--shiki-dark:#F47067">function</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#E36209;--shiki-dark:#F69D50">args</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#E36209;--shiki-dark:#F69D50">content</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  var</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> beforeImg       </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> args[</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0</span><span style="color:#24292E;--shiki-dark:#ADBAC7">];</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  var</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> afterImg        </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> args[</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">1</span><span style="color:#24292E;--shiki-dark:#ADBAC7">];</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  var</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> imgWidth        </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ""</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  var</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> maxWidth        </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ""</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  var</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> imgHeight       </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ""</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  if</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(args.</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">length</span><span style="color:#D73A49;--shiki-dark:#F47067"> ></span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 2</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    imgWidth </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ' data-width="'</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> args[</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">2</span><span style="color:#24292E;--shiki-dark:#ADBAC7">] </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '"'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    maxWidth </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ' style="max-width:'</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> args[</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">2</span><span style="color:#24292E;--shiki-dark:#ADBAC7">] </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF"> 'px"'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  if</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(args.</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">length</span><span style="color:#D73A49;--shiki-dark:#F47067"> ></span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 3</span><span style="color:#24292E;--shiki-dark:#ADBAC7">){</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    imgHeight </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> ' data-height="'</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> args[</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">3</span><span style="color:#24292E;--shiki-dark:#ADBAC7">] </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '"'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  var</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> returnHTML  </span><span style="color:#D73A49;--shiki-dark:#F47067">=</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '&#x3C;div class="twentytwenty-container"'</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> maxWidth </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '></span><span style="color:#005CC5;--shiki-dark:#F47067">\n</span><span style="color:#032F62;--shiki-dark:#96D0FF">'</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            +</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '&#x3C;img src="'</span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> beforeImg </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF">'"'</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> imgWidth </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> imgHeight </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '></span><span style="color:#005CC5;--shiki-dark:#F47067">\n</span><span style="color:#032F62;--shiki-dark:#96D0FF">'</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            +</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '&#x3C;img src="'</span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> afterImg </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF">'"'</span><span style="color:#D73A49;--shiki-dark:#F47067"> +</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> imgWidth </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> imgHeight </span><span style="color:#D73A49;--shiki-dark:#F47067">+</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '></span><span style="color:#005CC5;--shiki-dark:#F47067">\n</span><span style="color:#032F62;--shiki-dark:#96D0FF">'</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">            +</span><span style="color:#032F62;--shiki-dark:#96D0FF"> '&#x3C;/div>'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  return</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> returnHTML;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}, {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  async: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="color:#24292E;--shiki-dark:#ADBAC7">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  ends: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">false</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">});</span></span></code></pre>
+<p>并且在<code>styles.styl</code>中需要添加以下格式</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="css"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#6CB6FF">.post-body</span><span style="color:#6F42C1;--shiki-dark:#6CB6FF"> .twentytwenty-container</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    margin</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">auto</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#6CB6FF">.post-body</span><span style="color:#6F42C1;--shiki-dark:#6CB6FF"> .twentytwenty-container</span><span style="color:#22863A;--shiki-dark:#8DDB8C"> img</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    margin-bottom</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">0</span><span style="color:#D73A49;--shiki-dark:#F47067">px</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p>在根目录下添加<code>js/twtw.swig</code>，这个文件可以自行更改路径和名称没有什么规定。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="html"><code><span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">&#x3C;</span><span style="color:#22863A;--shiki-dark:#8DDB8C">script</span><span style="color:#24292E;--shiki-dark:#ADBAC7">></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">function</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(){</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">  $</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(document).</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">ready</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    function</span><span style="color:#24292E;--shiki-dark:#ADBAC7">() {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">      initialize_twentytwenty</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  );</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">  function</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB"> initialize_twentytwenty</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(){</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F47067">    if</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">$</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">".twentytwenty-container"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">).twentytwenty){</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">      $</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">".twentytwenty-container"</span><span style="color:#24292E;--shiki-dark:#ADBAC7">).</span><span style="color:#6F42C1;--shiki-dark:#DCBDFB">twentytwenty</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span><span style="color:#D73A49;--shiki-dark:#F47067">else</span><span style="color:#24292E;--shiki-dark:#ADBAC7">{</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">      setTimeout</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#D73A49;--shiki-dark:#F47067">function</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(){</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#DCBDFB">        initialize_twentytwenty</span><span style="color:#24292E;--shiki-dark:#ADBAC7">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">      },</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">250</span><span style="color:#24292E;--shiki-dark:#ADBAC7">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">})();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">&#x3C;/</span><span style="color:#22863A;--shiki-dark:#8DDB8C">script</span><span style="color:#24292E;--shiki-dark:#ADBAC7">></span></span></code></pre>
+<p>其中第一行css就是尝试让图片居中，同时还需要为图片设置合适大小的width，才能正常居中，否则因为<code>twentytwenty-container</code>默认是full width，会占据整个页面，而图片在右侧，只能暂时通过这种方式解决，更加合理的解决办法还有待研究。
+另外目前还有一个问题，似乎两边的图片有点色差，不知道是什么导致的问题……不过也只能先凑活着用着</p>
+<h2 id="hexo博客中英文板块以及切换">Hexo博客中英文板块以及切换</h2>
+<p>由于一些原因准备给博客添加英文板块，主要想要实现的功能是中英文板块单独分离，用户在点击中英文切换的按钮后跳转到对应的页面。Next原本就支持双语切换，但是只有Menu等少部分元素的切换，并不是想要的效果。在网上找了很多相关的资料，最终决定还是使用最简单的办法：在github中创两个仓库，hexo_zh和hexo_en，分别作为中文博客和英文博客，并且在Menu上添加外链，点击可以进行跳转。</p>
+<p>需要修改的地方主要有：</p>
+<ol>
+<li>
+<p>en博客删除_post中不需要的中文博客</p>
+</li>
+<li>
+<p>修改<code>_config.yml</code>的URL</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># URL</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">## If your site is put in a subdirectory, set url as 'http://example.com/child' and root as '/child/'</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390"># 这里是中英文对应的url，由于是subdirectory，所以需要按照以下写法</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">url</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">https://lucas-hao.github.io/hexo_en/</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">root</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">/hexo_en/</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">permalink</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">:year/:month/:day/:title/</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">permalink_defaults</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">pretty_urls</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  trailing_index</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="color:#6A737D;--shiki-dark:#768390"> # Set to false to remove trailing 'index.html' from permalinks</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">  trailing_html</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span><span style="color:#6A737D;--shiki-dark:#768390"> # Set to false to remove trailing '.html' from permalinks</span></span></code></pre>
+</li>
+<li>
+<p>修改<code>_config.next.yml</code>（即主题配置文件，参见<a href="https://theme-next.js.org/docs/getting-started/configuration">Configuration | NexT (theme-next.js.org)</a>）的Menu，添加切换的外链。这里还有一些Bug没有解决，目前仍然存在的问题是点击切换按钮后只有内容板块切换到了中英文对应的post页面，但是其他包括左侧的边栏以及评论板块都没有刷新，也就是说因为en和zh在同一个root下，所以hexo默认为站内的切换而并非外链，有待寻找解决办法。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">menu</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">     home</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">/ || fa fa-home</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">     about</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">/about/ || fa fa-user</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">     tags</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">/tags/ || fa fa-tags</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">     categories</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">/categories/ || fa fa-th</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">     portfolio</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">/portfolio/ || fa fa-archive</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">     中文</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">https://lucas-hao.github.io/hexo_zh/ || fa fa-language</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">     #archives: /archives/ || fa fa-archive</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">     #schedule: /schedule/ || fa fa-calendar</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">     #sitemap: /sitemap.xml || fa fa-sitemap</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">     #commonweal: /404/ || fa fa-heartbeat</span></span></code></pre>
+</li>
+<li>
+<p>修改Deploy的git地址</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>参考资料</strong></p>
+<ul>
+<li><a href="https://youngforest.github.io/2021/09/07/Setup-English-blog/">Hexo 创建中英文博客 | YoungForest’s blog</a></li>
+<li><a href="https://tstrs.me/1448.html?utm_source=blog_decay_fun">Hexo添加多语言支持「国际化i18n」 - SaltyLeo’s Blog (tstrs.me)</a></li>
+<li><a href="https://siriusq.top/Hexo-Next-8-%E5%8F%8C%E8%AF%AD%E5%88%87%E6%8D%A2.html">Hexo Next 8 双语切换</a></li>
+</ul>
+</blockquote>
+<h2 id="hexo站点内页面跳转的问题">Hexo站点内页面跳转的问题</h2>
+<p>在Hexo站点内部文章页面跳转在hexo中可以使用<code>My portfolio: {% poge_link "Post Name"}</code>这种方式简便的实现，但是由于我想要实现的是两个Page之间的跳转，而不是一个post跳转到另一个post，这种方式就无法实现了。最傻的办法就是直接使用markdown传统的网址链接的方式，但是感觉有点不是太方便，具体的页面跳转的方式有待查证(TODO)</p>
+<blockquote>
+<p><strong>参考资料</strong></p>
+<ul>
+<li><a href="https://hexo.io/zh-cn/docs/tag-plugins.html#%E5%BC%95%E7%94%A8%E6%96%87%E7%AB%A0">标签插件（Tag Plugins） | Hexo</a></li>
+</ul>
+</blockquote>
+<h2 id="添加可以切换模式的darkmode支持">添加可以切换模式的DarkMode支持</h2>
+<p>目前Next主题已经支持DarkMode了，可以直接在<code>_config.yml</code>中进行配置，但是没有切换的功能，所以采用了<a href="https://github.com/rqh656418510/hexo-next-darkmode">hexo-dark-mode</a>插件来实现深色模式。可以使用自定义styl的方式分别设置浅色深色模式的背景，让背景图片和主题更搭一些。
+自定义styl需要在<code>source/</code>文件夹下创建<code>_data/</code>文件夹，然后再创建一个<code>styles.styl</code>文件，并在<code>_config.next.yml</code>中设置<code>custom_file_path</code>。</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="stylus"><code><span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">body</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-image</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">url</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">/images/body-light.jpg</span><span style="color:#24292E;--shiki-dark:#ADBAC7">); </span><span style="color:#6A737D;--shiki-dark:#768390">// 可以是路径也可以是链接</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-repeat</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">no-repeat</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; </span><span style="color:#6A737D;--shiki-dark:#768390">// 不重复</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-attachment</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">fixed</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; </span><span style="color:#6A737D;--shiki-dark:#768390">// 固定住背景图片</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-position</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span><span style="color:#005CC5;--shiki-dark:#6CB6FF">50</span><span style="color:#D73A49;--shiki-dark:#F47067">%</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 50</span><span style="color:#D73A49;--shiki-dark:#F47067">%</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; </span><span style="color:#6A737D;--shiki-dark:#768390">// 图片位置：居中</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-size</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">100</span><span style="color:#D73A49;--shiki-dark:#F47067">%</span><span style="color:#005CC5;--shiki-dark:#6CB6FF"> 100</span><span style="color:#D73A49;--shiki-dark:#F47067">%</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; </span><span style="color:#6A737D;--shiki-dark:#768390">// 图片长宽扩充为100%</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">body</span><span style="color:#6F42C1;--shiki-dark:#6CB6FF">.darkmode--activated</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-image</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">url</span><span style="color:#24292E;--shiki-dark:#ADBAC7">(</span><span style="color:#032F62;--shiki-dark:#96D0FF">'/images/body-dark.jpg'</span><span style="color:#24292E;--shiki-dark:#ADBAC7">)</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-repeat</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">no-repeat</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-attachment</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">fixed</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-position</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">50</span><span style="color:#D73A49;--shiki-dark:#F47067">%</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">50</span><span style="color:#D73A49;--shiki-dark:#F47067">%</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#6CB6FF">    background-size</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">100</span><span style="color:#D73A49;--shiki-dark:#F47067">%</span><span style="color:#24292E;--shiki-dark:#ADBAC7">, </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">100</span><span style="color:#D73A49;--shiki-dark:#F47067">%</span><span style="color:#24292E;--shiki-dark:#ADBAC7">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">}</span></span></code></pre>
+<p><img src="https://raw.githubusercontent.com/Lucas-hao/Picgo-Picture/master/img/Darkmode.gif" alt=""></p>
+<blockquote>
+<p><strong>参考资料</strong></p>
+<ul>
+<li><a href="https://www.techgrow.cn/posts/abf4aee1.html">Hexo Next 8.x 主题添加可切换的暗黑模式 | Clay 的技术博客 (techgrow.cn)</a></li>
+</ul>
+</blockquote>
+<h2 id="使用mathjax对latexlatexlatex公式进行渲染">使用mathjax对<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>LaTeX</mtext></mrow><annotation encoding="application/x-tex">\LaTeX</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8988em;vertical-align:-0.2155em;"></span><span class="mord text"><span class="mord textrm">L</span><span class="mspace" style="margin-right:-0.36em;"></span><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6833em;"><span style="top:-2.905em;"><span class="pstrut" style="height:2.7em;"></span><span class="mord"><span class="mord textrm mtight sizing reset-size6 size3">A</span></span></span></span></span></span><span class="mspace" style="margin-right:-0.15em;"></span><span class="mord text"><span class="mord textrm">T</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.4678em;"><span style="top:-2.7845em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord textrm">E</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2155em;"><span></span></span></span></span><span class="mspace" style="margin-right:-0.125em;"></span><span class="mord textrm">X</span></span></span></span></span></span>公式进行渲染</h2>
+<p>我们在markdown中或多或少都会用到Latex来书写数学符号，NexT就为<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>LaTeX</mtext></mrow><annotation encoding="application/x-tex">\LaTeX</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8988em;vertical-align:-0.2155em;"></span><span class="mord text"><span class="mord textrm">L</span><span class="mspace" style="margin-right:-0.36em;"></span><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6833em;"><span style="top:-2.905em;"><span class="pstrut" style="height:2.7em;"></span><span class="mord"><span class="mord textrm mtight sizing reset-size6 size3">A</span></span></span></span></span></span><span class="mspace" style="margin-right:-0.15em;"></span><span class="mord text"><span class="mord textrm">T</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.4678em;"><span style="top:-2.7845em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord textrm">E</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2155em;"><span></span></span></span></span><span class="mspace" style="margin-right:-0.125em;"></span><span class="mord textrm">X</span></span></span></span></span></span>提供了非常方便的渲染方式。我们只需要找到<code>/next/__config.yml</code>，然后找到如下配置并修改</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="yml"><code><span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">mathjax</span><span style="color:#24292E;--shiki-dark:#ADBAC7">:</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    enable</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">true</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#768390">    # Available values: none | ams | all</span></span>
+<span class="line"><span style="color:#22863A;--shiki-dark:#8DDB8C">    tags</span><span style="color:#24292E;--shiki-dark:#ADBAC7">: </span><span style="color:#032F62;--shiki-dark:#96D0FF">none</span></span></code></pre>
+<p>然而，由于hexo自带的<code>hexo-renderer-marked</code>会造成一些bug，所以我们使用pandoc会更加好一点</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>npm uninstall hexo-renderer-marked --save</span></span>
+<span class="line"><span>npm install hexo-renderer-pandoc --save</span></span></code></pre>
+<p>然后，进行部署就会发现渲染成功啦</p>
+<p>更新2022.9.12</p>
+<p>今天写的时候发现一个问题，<code>$$</code>符号没有隐藏，然后发现是因为似乎pandoc自动渲染了<code>\begin{align}</code>中的公式，所以外层的<code>$$</code>就被忽略了，所以去掉就好了，但是这样子就会有一个问题，就是在typora中是无法预览的，不是很方便，也许有机会研究一下如何解决吧 (TODO)</p>
+<blockquote>
+<p>参考资料</p>
+<ul>
+<li><a href="https://nokiasonic.github.io/2020/12/17/%5BHexo%5DNext%E4%B8%BB%E9%A2%98%E6%9B%B4%E5%A5%BD%E5%9C%B0%E6%94%AF%E6%8C%81LaTeX%E6%95%B0%E5%AD%A6%E5%85%AC%E5%BC%8F/">【Hexo】Next主题更好地支持LaTeX数学公式</a></li>
+</ul>
+</blockquote>
+<h2 id="next主题的目录层级问题">NexT主题的目录层级问题</h2>
+<p>发现如果跨级使用目录的话，就会造成bug导致目录下的层级错乱，这就是由于我比较喜欢二级标题跟着四级标题，如果标题逐级递减就不会有这个问题了，把四级标题都改成三级标题就好了</p>
+<img title="" src="https://i.loli.net/2021/07/23/rHYxJv5Rk96UNpd.png" alt="image-20210723224432413" width="387">
+<p>更新 (2022.10.6) 最近又出现了目录乱七八糟的问题，这次是二级标题+三级标题但是还是有问题，尝试了一下严格的使用一级标题二级标题，发现就好了，以后还是一级标题起手吧orz。</p> </div> <!-- Prev / Next Navigation --> <nav class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"> <a href="/writing/backend-postgresql生成restful神器postgrest" class="studio-card group rounded-2xl p-4 transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+← Older Post
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> PostgreSQL生成RESTful神器PostgREST </div> </a> <a href="/writing/leetcode-剑指-offer-52-两个链表的第一个公共节点" class="studio-card group rounded-2xl p-4 text-right transition"> <div lang="en" class="font-mono-tech text-[11px] text-[var(--fg-subtle)]">
+Newer Post →
+</div> <div class="mt-1.5 line-clamp-1 text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)]"> 剑指 Offer 52. 两个链表的第一个公共节点 </div> </a> </nav> <!-- Giscus Comments (Dark/Light synced) --> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="Z18hnpy" prefix="r1" component-url="/_astro/GiscusComments.B4s524vO.js" component-export="default" renderer-url="/_astro/client.C5RI7xnT.js" props="{}" ssr client="visible" opts="{&quot;name&quot;:&quot;GiscusComments&quot;,&quot;value&quot;:true}"></astro-island> </div> <!-- Sticky Desktop Table of Contents --> <aside class="hidden lg:col-span-3 lg:block"> <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-4 backdrop-blur-sm"> <div lang="en" class="mb-3 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-subtle)]">
+On This Page
+</div> <ul class="space-y-1.5 text-xs"> <li class="pl-2.5"> <a href="#修改默认字体" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 修改默认字体 </a> </li><li class="pl-2.5"> <a href="#hexo图片对比插件" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> Hexo图片对比插件 </a> </li><li class="pl-2.5"> <a href="#hexo博客中英文板块以及切换" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> Hexo博客中英文板块以及切换 </a> </li><li class="pl-2.5"> <a href="#hexo站点内页面跳转的问题" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> Hexo站点内页面跳转的问题 </a> </li><li class="pl-2.5"> <a href="#添加可以切换模式的darkmode支持" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 添加可以切换模式的DarkMode支持 </a> </li><li class="pl-2.5"> <a href="#使用mathjax对latexlatexlatex公式进行渲染" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> 使用mathjax对LaTeX\LaTeXLATE​X公式进行渲染 </a> </li><li class="pl-2.5"> <a href="#next主题的目录层级问题" class="toc-link block truncate py-0.5 text-[var(--fg-muted)] transition hover:text-[var(--accent)]"> NexT主题的目录层级问题 </a> </li> </ul> </div> </aside> </div> </article>  </main> <footer lang="en" class="relative z-10 mt-20 border-t border-[var(--border)] bg-[var(--bg)]/70 backdrop-blur-sm"> <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8 sm:px-6 sm:flex-row sm:items-center sm:justify-between"> <p class="text-xs text-[var(--fg-subtle)]">
+© 2026 Shenghao Zhang </p> <div class="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[var(--fg-subtle)]">  <span>
+Visitors  <span id="busuanzi_value_site_uv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span> <span>
+Views  <span id="busuanzi_value_site_pv" class="text-[var(--fg-muted)]">--</span> </span> <span>·</span>  <a href="/writing" class="transition hover:text-[var(--fg-muted)]">
+Notes
+</a> <span>·</span> <a href="/rss.xml" class="transition hover:text-[var(--fg-muted)]">RSS</a> </div> </div> </footer> <script>
+        (function () {
+          const bar = document.getElementById('reading-progress-bar');
+          if (!bar) return;
+          const update = () => {
+            const doc = document.documentElement;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', update, { passive: true });
+          window.addEventListener('resize', update, { passive: true });
+          update();
+        })();
+      </script> <!-- Global helper to add copy button to code blocks --> <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.prose-studio pre').forEach((pre) => {
+          if (pre.querySelector('.code-copy-btn')) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.lang = 'en';
+          btn.className =
+            'code-copy-btn absolute top-2.5 right-2.5 rounded-md border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-2 py-1 font-mono-tech text-[11px] text-[var(--fg-muted)] opacity-0 transition hover:text-[var(--fg)] group-hover:opacity-100';
+          btn.textContent = 'Copy';
+          pre.classList.add('group');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.innerText || pre.innerText;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              setTimeout(() => (btn.textContent = 'Copy'), 1600);
+            } catch (_) {}
+          });
+          pre.appendChild(btn);
+        });
+      });
+    </script> </body> </html>
